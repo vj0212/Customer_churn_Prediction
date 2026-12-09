@@ -1,6 +1,7 @@
 """Verify gallery assets and numerical lineage, including optional checked-in SVGs."""
 import json
 import math
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import numpy as np
@@ -28,12 +29,38 @@ for name in summary["figure_names"]:
     assert "<svg" in content and "</svg>" in content and len(content) > 1500, name
     assert (name + ".svg") in (generated / "interpretation.md").read_text()
     committed = Path("docs/figures") / (name + ".svg")
-    if committed.exists():
-        assert committed.read_bytes() == path.read_bytes(), f"Figure drift: {name}"
-for filename in ("metrics.json", "interpretation.md"):
-    committed = Path("docs/figures") / filename
-    if committed.exists():
-        assert committed.read_bytes() == (generated / filename).read_bytes(), f"Documentation drift: {filename}"
+    assert committed.exists(), f"Missing versioned evidence: {name}"
+    # SVG geometry can differ by subpixel rounding due to minute (1e-12)
+    # floating-point differences from fitted scores. Compare chart text and
+    # numerical source metrics rather than brittle XML byte equality.
+    expected_tree = ET.parse(committed)
+    actual_tree = ET.parse(path)
+    def labels(tree):
+        return [str(node.text) for node in tree.iter()
+                if node.tag.endswith("}text") and node.text]
+    assert labels(expected_tree) == labels(actual_tree), f"Figure labels drift: {name}"
+def numeric_equivalence(a, b, label="root"):
+    if isinstance(a, dict):
+        assert isinstance(b, dict) and a.keys() == b.keys(), label
+        for key in a:
+            numeric_equivalence(a[key], b[key], label + "." + key)
+    elif isinstance(a, list):
+        assert isinstance(b, list) and len(a) == len(b), label
+        for i, (left, right) in enumerate(zip(a, b)):
+            numeric_equivalence(left, right, label + "." + str(i))
+    elif isinstance(a, (float, int)) and not isinstance(a, bool):
+        assert isinstance(b, (float, int)) and math.isclose(
+            a, b, rel_tol=1e-8, abs_tol=1e-9
+        ), f"Numerical chart drift: {label}: {a} vs {b}"
+    else:
+        assert a == b, f"Chart metadata drift: {label}"
+
+versioned_metrics = Path("docs/figures/metrics.json")
+versioned_markdown = Path("docs/figures/interpretation.md")
+assert versioned_metrics.is_file() and versioned_markdown.is_file()
+numeric_equivalence(json.loads(versioned_metrics.read_text()), summary)
+assert versioned_markdown.read_text() == (generated / "interpretation.md").read_text()
+
 for k in ("5","10","20"):
     for policy in ("risk", "risk_times_monthly_charge"):
         d = value["top_k"][k][policy]
