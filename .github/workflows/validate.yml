@@ -1,0 +1,48 @@
+name: Validate churn pipeline
+on:
+  push:
+    branches: ['upgrade/**']
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -v
+      - run: python Customer_Churn_Prediction.py
+      - name: Verify saved model and predictions
+        run: |
+          python - <<'PY'
+          import json
+          import pandas as pd
+          import numpy as np
+          from Customer_Churn_Prediction import predict_churn
+          raw = pd.read_csv('WA_Fn-UseC_-Telco-Customer-Churn.csv')
+          pred = pd.read_csv('customer_predictions.csv')
+          rows = raw.set_index('customerID').loc[pred.customerID].drop(columns='Churn')
+          actual = predict_churn(rows)
+          np.testing.assert_allclose(actual.churn_probability, pred.churn_probability)
+          np.testing.assert_array_equal(actual.churn_prediction, pred.churn_prediction)
+          report = json.load(open('evaluation_results.json'))
+          assert len(pred) == report['test_rows']
+          assert report['train_rows'] + report['test_rows'] == len(raw)
+          assert pred.customerID.is_unique
+          assert pred.churn_probability.between(0, 1).all()
+          print('Serialized model and raw-input predictions verified')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: validation-results
+          path: evaluation_results.json
