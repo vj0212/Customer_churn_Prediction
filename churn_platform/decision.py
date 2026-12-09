@@ -2,7 +2,7 @@
 import numpy as np
 from sklearn.base import clone
 from sklearn.metrics import (
-    precision_score, recall_score, f1_score, brier_score_loss,
+    precision_score, recall_score, brier_score_loss,
     log_loss, roc_auc_score, average_precision_score,
 )
 from sklearn.model_selection import StratifiedKFold
@@ -91,8 +91,7 @@ def decision_metrics(y, probabilities, threshold):
         "targeted_customers": int(predicted.sum()),
         "precision": float(precision_score(y_array, predicted, zero_division=0)),
         "recall": float(recall_score(y_array, predicted, zero_division=0)),
-        "f2": float(f1_score(y_array, predicted, beta=2, zero_division=0))
-        if False else float(_fbeta(y_array, predicted, beta=2.0)),
+        "f2": float(_fbeta(y_array, predicted, beta=2.0)),
     }
 
 
