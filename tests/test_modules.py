@@ -1,6 +1,6 @@
 """Fast contract tests for the modularized package and legacy entrypoint."""
 import unittest
-import pandas as pd
+import numpy as np
 from Customer_Churn_Prediction import ChurnFeatures as LegacyFeatures
 from churn_platform.features import ChurnFeatures
 from churn_platform.modeling import build_preprocessor
@@ -18,7 +18,7 @@ class ModuleContractTests(unittest.TestCase):
     def test_prediction_accepts_single_raw_dict(self):
         class StubModel:
             def predict_proba(self, frame):
-                return [[0.2, 0.8]]
+                return np.array([[0.2, 0.8]])
             def predict(self, frame):
                 return [1]
         prediction = predict_churn({"tenure": 3}, model=StubModel())
