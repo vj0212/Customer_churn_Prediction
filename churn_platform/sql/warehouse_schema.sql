@@ -7,6 +7,7 @@ CREATE TABLE IF NOT EXISTS source_manifest (
     source_sha256 TEXT PRIMARY KEY,
     source_filename TEXT NOT NULL,
     source_record_count INTEGER NOT NULL CHECK(source_record_count > 0),
+    schema_version TEXT NOT NULL,
     source_snapshot_date TEXT,  -- intentionally NULL: source does not provide it
     dataset_kind TEXT NOT NULL CHECK(dataset_kind='cross_sectional_snapshot')
 );
