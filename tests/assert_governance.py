@@ -64,3 +64,37 @@ print(json.dumps({
     "review_required": report["review_required"],
     "verified_release_artifacts": list(manifest["artifact_sha256"]),
 }, indent=2))
+
+# Validate published monitoring assets against freshly generated evidence.
+# Floats may vary in last digits across equivalent CI executions.
+import xml.etree.ElementTree as ET
+
+def same_value(left, right, label="monitoring"):
+    if isinstance(left, dict):
+        assert isinstance(right, dict) and left.keys() == right.keys(), label
+        for key in left:
+            same_value(left[key], right[key], label + "." + key)
+    elif isinstance(left, list):
+        assert isinstance(right, list) and len(left) == len(right), label
+        for i, (a, b) in enumerate(zip(left, right)):
+            same_value(a, b, label + "." + str(i))
+    elif isinstance(left, (int, float)) and not isinstance(left, bool):
+        assert isinstance(right, (int, float)) and math.isclose(
+            left, right, rel_tol=1e-6, abs_tol=1e-7
+        ), f"Substantive monitoring metric drift: {label}: {left} vs {right}"
+    else:
+        assert left == right, label
+
+published = Path("docs/monitoring")
+assert (published / "summary.json").is_file()
+assert (published / "interpretation.md").is_file()
+same_value(json.loads((published / "summary.json").read_text()), report)
+assert (published / "interpretation.md").read_text() == Path("generated/monitoring/interpretation.md").read_text()
+for name in ("input_distributions.svg", "subgroup_recall.svg"):
+    previous = ET.parse(published / name)
+    current = ET.parse(Path("generated/monitoring") / name)
+    def svg_labels(tree):
+        return [str(node.text) for node in tree.iter()
+                if node.tag.endswith("}text") and node.text]
+    assert svg_labels(previous) == svg_labels(current), name
+print("Published monitoring figures, interpretation and numeric provenance verified.")

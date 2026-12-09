@@ -1,0 +1,116 @@
+{
+  "scope": "development-versus-holdout split of SAME dataset; not production drift",
+  "development_reference_rows": 5634,
+  "candidate_rows": 1409,
+  "input_distribution_checks": {
+    "tenure": {
+      "metric": "PSI",
+      "value": 0.006622026393666804,
+      "review": false
+    },
+    "MonthlyCharges": {
+      "metric": "PSI",
+      "value": 0.012404650849529927,
+      "review": false
+    },
+    "Contract": {
+      "metric": "total_variation",
+      "value": 0.004716749392124686,
+      "review": false
+    },
+    "InternetService": {
+      "metric": "total_variation",
+      "value": 0.00595618259109687,
+      "review": false
+    },
+    "PaymentMethod": {
+      "metric": "total_variation",
+      "value": 0.007885309535812804,
+      "review": false
+    }
+  },
+  "review_required": false,
+  "metric_support": {
+    "min_group_n": 50,
+    "min_observed_churners": 20
+  },
+  "alert_policy": {
+    "PSI_review_above": 0.2,
+    "TVD_review_above": 0.1,
+    "meaning": "Heuristic for manual investigation, not proof of drift or automatic retraining."
+  },
+  "limitations": "This static dataset cannot demonstrate time-based production drift, treatment effects or post-outreach performance.",
+  "holdout_rows": 1409,
+  "threshold": 0.15545352536025975,
+  "subgroups": {
+    "gender": {
+      "Female": {
+        "n": 687,
+        "observed_churners": 193,
+        "observed_prevalence": 0.28093158660844253,
+        "precision": 0.4684931506849315,
+        "recall": 0.8860103626943006,
+        "average_precision": 0.6764270817843483,
+        "suppressed_insufficient_support": false
+      },
+      "Male": {
+        "n": 722,
+        "observed_churners": 181,
+        "observed_prevalence": 0.25069252077562326,
+        "precision": 0.43007915567282323,
+        "recall": 0.9005524861878453,
+        "average_precision": 0.656972201862592,
+        "suppressed_insufficient_support": false
+      }
+    },
+    "SeniorCitizen": {
+      "0": {
+        "n": 1187,
+        "observed_churners": 276,
+        "observed_prevalence": 0.2325189553496209,
+        "precision": 0.4204946996466431,
+        "recall": 0.8623188405797102,
+        "average_precision": 0.6473355908868262,
+        "suppressed_insufficient_support": false
+      },
+      "1": {
+        "n": 222,
+        "observed_churners": 98,
+        "observed_prevalence": 0.44144144144144143,
+        "precision": 0.5393258426966292,
+        "recall": 0.9795918367346939,
+        "average_precision": 0.7116459058573428,
+        "suppressed_insufficient_support": false
+      }
+    },
+    "Contract": {
+      "Month-to-month": {
+        "n": 773,
+        "observed_churners": 329,
+        "observed_prevalence": 0.425614489003881,
+        "precision": 0.47147147147147145,
+        "recall": 0.9544072948328267,
+        "average_precision": 0.6999956388463399,
+        "suppressed_insufficient_support": false
+      },
+      "One year": {
+        "n": 300,
+        "observed_churners": 36,
+        "observed_prevalence": 0.12,
+        "precision": 0.2597402597402597,
+        "recall": 0.5555555555555556,
+        "average_precision": 0.2685906579913844,
+        "suppressed_insufficient_support": false
+      },
+      "Two year": {
+        "n": 336,
+        "observed_churners": 9,
+        "observed_prevalence": 0.026785714285714284,
+        "precision": null,
+        "recall": null,
+        "average_precision": null,
+        "suppressed_insufficient_support": true
+      }
+    }
+  }
+}
