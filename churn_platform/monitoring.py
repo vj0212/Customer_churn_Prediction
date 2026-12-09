@@ -20,6 +20,7 @@ from sklearn.model_selection import train_test_split
 from churn_platform.data import load_data
 from churn_platform.mart import SOURCE
 from churn_platform.release import create_manifest
+from churn_platform.contracts import validate_monitoring_candidate
 
 CATEGORICAL_MONITORS = ("Contract", "InternetService", "PaymentMethod")
 NUMERIC_MONITORS = ("tenure", "MonthlyCharges")
@@ -131,12 +132,7 @@ def audit_monitoring(source=SOURCE, predictions="retention_targeting.csv",
         scope = "development-versus-holdout split of SAME dataset; not production drift"
     else:
         # For a separate unlabeled batch, never demand or log an outcome.
-        compare = pd.read_csv(candidate)
-        required = {"customerID", *CATEGORICAL_MONITORS, *NUMERIC_MONITORS}
-        if "Churn" in compare or not required.issubset(compare.columns):
-            raise ValueError("Candidate must have required monitoring features and no outcome labels")
-        if not compare.customerID.is_unique or compare.customerID.isna().any():
-            raise ValueError("Duplicate or missing customer ID in candidate")
+        compare = validate_monitoring_candidate(pd.read_csv(candidate))
         scope = "unlabeled candidate batch versus historical development reference"
     inputs = distribution_report(train, compare)
     result = {

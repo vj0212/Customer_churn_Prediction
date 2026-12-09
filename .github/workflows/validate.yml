@@ -36,6 +36,8 @@ jobs:
       - run: python -m churn_platform.training
       - run: cmp /tmp/legacy_results.json evaluation_results.json
       - run: python tests/assert_regression.py
+      - name: Emit frozen-model inference challenge for reviewed fixture
+        run: python tests/emit_reference_challenge.py
       - run: python tests/assert_decision.py
       - name: Publish monitoring diagnostics and attest local model release
         run: |

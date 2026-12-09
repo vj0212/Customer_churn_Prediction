@@ -48,3 +48,16 @@ The reproducible numerical report and its two SVG images are published under
 `docs/monitoring/`, with machine-readable metrics under
 `docs/monitoring/summary.json`. The last batch will reconcile all release,
 monitoring and visual commands in the final README.
+
+
+## Engineering hardening (pre-final documentation)
+
+Both CSV training and SQLite mart construction now validate customer records
+against the same strict `churn_platform.contracts.Customer` schema used by
+the API. External monitoring accepts only validated, unlabeled monitoring
+features; unknown categories, negative/nonfinite charges, malformed tenure,
+and duplicate customer IDs are rejected. Direct file-based inference uses the
+local release-integrity gate; supplying an in-memory fitted estimator remains
+a trusted internal use-case. Additional model-to-score reference verification
+will be used to establish that a release's model actually produces the
+reviewed predictions, independently of its self-issued SHA-256 manifest.
