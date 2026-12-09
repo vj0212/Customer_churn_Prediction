@@ -1,0 +1,3 @@
+# Local retention API
+
+Train first with `churn-train`, then run `uvicorn churn_platform.api:app --host 127.0.0.1 --port 8000`. Open /docs for the raw customer schema. GET /health reports readiness; POST /predict scores one customer; POST /predict/batch scores up to 1000 unique customers and recommends contacts up to the requested capacity, ranked by risk above the development-selected threshold. Ties use customer ID. No causal uplift or savings are claimed. No customer data is persisted by the API. Only load trusted local joblib artifacts; this demonstration has no authentication, TLS, remote deployment or production load test. CI reconciles all holdout predictions against the existing batch output and records in-process request latency in api_validation.json.

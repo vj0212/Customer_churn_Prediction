@@ -1,7 +1,5 @@
 name: Validate churn pipeline
 on:
-  push:
-    branches: ['upgrade/**']
   pull_request:
     branches: [main]
 permissions:
@@ -34,6 +32,7 @@ jobs:
       - run: cmp /tmp/legacy_results.json evaluation_results.json
       - run: python tests/assert_regression.py
       - run: python tests/assert_decision.py
+      - run: python tests/assert_api.py
       - run: pip freeze > installed_dependencies.txt
       - name: Verify saved model and predictions
         run: |
@@ -76,5 +75,6 @@ jobs:
             retention_targeting.csv
             customer_feature_mart.csv
             mart_quality_report.json
+            api_validation.json
             tracking_summary.json
             mlruns_local/

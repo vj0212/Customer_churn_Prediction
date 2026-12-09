@@ -18,3 +18,5 @@ customer_feature_mart.csv
 mart_quality_report.json
 mlruns_local/
 tracking_summary.json
+api_validation.json
+.venv-tracking/
