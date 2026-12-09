@@ -1,3 +1,8 @@
+> **Verified current project:** [Canonical end-to-end problem statement and evidence limits](docs/problem_statement.md).
+> The historical write-up below includes superseded metrics, old commands, and
+> unsupported claims (including SHAP/CLV/savings). Treat [CI-verified model results](docs/figures/interpretation.md)
+> and [current source code](churn_platform/) as authoritative until the final documentation rebuild.
+
 
 💡Customer Churn Prediction Project
 
@@ -285,3 +290,44 @@ The [full illustrated report](docs/figures/interpretation.md) additionally
 covers tenure, cross-validation model comparisons, top-K lift and
 probability reliability. Rebuild the underlying evidence by running
 `churn-train`, `churn-value`, and `churn-report`.
+
+---
+
+## Auditable individual churn explanations (Batch 8)
+
+The [canonical problem statement](docs/problem_statement.md) defines this
+repository as an **auditable, capacity-limited customer churn risk review
+system**. Batch 8 explains the *same* validated Logistic Regression used by
+the batch scorer and FastAPI backend; it does not train a separate model.
+
+### Which transformed signals affect the fitted model most?
+
+![Mean absolute fitted-model log-odds components](docs/explanations/global_log_odds.svg)
+
+Across **1,409 untouched holdout records**, the largest mean absolute
+**log-odds** contributions are:
+`num__MonthlyCharges` **1.3175**,
+`num__TotalCharges_log` **0.8624**, and
+`num__ServiceCount` **0.7634**.
+These are additive contributions to fitted-model log-odds, **not**
+percentage-point changes in risk and **not causal effects**.
+
+### Why does an individual receive a high score?
+
+![Anonymized fitted-model log-odds explanation](docs/explanations/example_log_odds.svg)
+
+The anonymized highest-risk holdout case scored **0.9432**, with
+log-odds **2.8103** and fitted-model intercept **−0.3934**.
+The chart displays its largest positive and negative contributions.
+The full set of modeled terms mathematically reconstructs the score.
+The associated customer identifier is intentionally not published.
+
+[View both graphs, exact numerical interpretation, formula and limitations](docs/explanations/interpretation.md).
+The [machine-readable explanation report](docs/explanations/summary.json)
+preserves the observed metrics and transformed feature names.
+
+Generate the figures after training with `churn-explain`, or obtain the
+same customer-level explanation from `POST /explain`. A fitted-model
+explanation must **not** be presented as an intervention benefit:
+without treatment/outcome data, uplift or actual retained revenue
+cannot be determined.

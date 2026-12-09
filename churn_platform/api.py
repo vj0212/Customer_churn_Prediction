@@ -9,6 +9,7 @@ import pandas as pd
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from churn_platform.inference import predict_churn
+from churn_platform.explanations import explain_rows
 
 YesNo = Literal["Yes", "No"]
 InternetOption = Literal["Yes", "No", "No internet service"]
@@ -73,7 +74,7 @@ def create_app(model_path="best_churn_model.pkl", decision_path="decision_result
         app.state.threshold = threshold
         yield
 
-    app = FastAPI(title="Customer retention API", version="0.6.0", lifespan=lifespan)
+    app = FastAPI(title="Customer retention API", version="0.8.0", lifespan=lifespan)
     def score(customers):
         frame = pd.DataFrame([c.model_dump(exclude={"customerID"}) for c in customers])
         predictions = predict_churn(frame, app.state.model, threshold=app.state.threshold)
@@ -87,6 +88,15 @@ def create_app(model_path="best_churn_model.pkl", decision_path="decision_result
     @app.post("/predict")
     def predict(customer: Customer):
         return score([customer])[0]
+
+    @app.post("/explain")
+    def explain(customer: Customer):
+        """Same fitted risk score, explained in additive model log-odds units."""
+        frame = pd.DataFrame([customer.model_dump(exclude={"customerID"})])
+        local = explain_rows(app.state.model, frame, top_n=6)[0]
+        return {"customerID": customer.customerID,
+                "above_threshold": local["churn_probability"] >= app.state.threshold,
+                **local}
 
     @app.post("/predict/batch")
     def batch(request: Batch):
