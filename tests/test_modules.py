@@ -13,7 +13,7 @@ class ModuleContractTests(unittest.TestCase):
     def test_pipeline_has_correct_step_names(self):
         preprocessor = build_preprocessor()
         self.assertEqual([name for name, _, _ in preprocessor.transformers], ["num", "cat"])
-        self.assertEqual([name for name, _ in preprocessor.named_transformers_["num"].steps], ["imputer", "scaler"])
+        self.assertEqual([name for name, _ in preprocessor.transformers[0][1].steps], ["imputer", "scaler"])
 
     def test_prediction_accepts_single_raw_dict(self):
         class StubModel:
