@@ -14,3 +14,5 @@ evaluation_results.json
 installed_dependencies.txt
 decision_results.json
 retention_targeting.csv
+warehouse_outputs/
+*.sqlite
