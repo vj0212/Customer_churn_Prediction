@@ -181,6 +181,23 @@ def make_report(source=SOURCE, predictions="retention_targeting.csv",
     selected = choose_contacts(portfolio, math.ceil(count * .10))
     uncertain = monte_carlo(selected, assumptions)
     action_counts = {str(k): int(v) for k, v in portfolio.action.value_counts().items()}
+    # A group-level offer/no-offer scenario. No actual treatment or Churn label.
+    tenure_labels = ["New (0–6)", "Mid (7–24)", "Established (25+)"]
+    portfolio["tenure_group"] = pd.cut(
+        portfolio.tenure, bins=[-1, 6, 24, 72],
+        labels=tenure_labels
+    )
+    segments = {
+        str(contract) + " | " + str(band): {
+            "customers": int(len(sub)),
+            "hypothetical_contacts": int((sub.action != "no_contact").sum()),
+            "modeled_net_if_all_positive_offers": float(sub.modeled_net.sum()),
+            "no_contact_baseline_increment": 0.,
+        }
+        for (contract, band), sub in portfolio.groupby(
+            ["Contract", "tenure_group"], observed=True
+        )
+    }
     top = curve.loc[(curve.policy == "net_benefit") &
                     (curve.capacity_fraction == .10)].iloc[0].to_dict()
     # pandas casts missing break-even figures (zero-contact scenarios) to NaN;
@@ -197,6 +214,7 @@ def make_report(source=SOURCE, predictions="retention_targeting.csv",
         "assumptions": asdict(assumptions),
         "action_library": ACTIONS,
         "action_counts": action_counts,
+        "segment_scenarios": segments,
         "capacity_policies": json_rows,
         "top_10_percent": top,
         "top_10_percent_scenario_interval": uncertain,
@@ -282,6 +300,21 @@ A shared triangular efficacy-uncertainty scenario yields 5–95% interval
 **{uncertain['probability_loss']:.1%}** of simulations below zero.
 These are sensitivity scenarios, not statistical confidence intervals.
 
+## Segment-level retain versus no-contact scenarios
+
+![Contract and tenure group scenarios](segment_scenarios.svg)
+
+Each cell shows the **sum of assumed positive-net actions** in a contract
+and tenure group, compared with not contacting that group (incremental net 0).
+This view has **no global contact-capacity constraint** and does not indicate
+the probability an actual retention program would succeed. Group sample sizes
+are shown within the cells.
+
+![Uncertain efficacy interval](scenario_uncertainty.svg)
+
+The range describes the hypothetical shared multiplier on assumed
+effectiveness. It is **not** an observed effect confidence interval.
+
 ## Level 3: simulated randomized trial
 
 `churn-uplift-demo` independently demonstrates T-learning on a synthetic
@@ -301,6 +334,49 @@ All outputs (including a local customer-level CSV) are in
 `generated/economics/`. Raw customer IDs are **never** committed into the
 versioned figures or numerical summary.
 """
+    # Contract × tenure: positive-value offers compared to no contact by
+    # segment (unconstrained contact capacity; illustrative only).
+    contracts = ["Month-to-month", "One year", "Two year"]
+    fig, ax = plt.subplots(figsize=(10, 5.4))
+    matrix = np.array([
+        [segments.get(contract + " | " + band,
+                      {"modeled_net_if_all_positive_offers": 0.})[
+                          "modeled_net_if_all_positive_offers"]
+         for band in tenure_labels]
+        for contract in contracts
+    ], dtype=float)
+    im = ax.imshow(matrix, cmap="YlGn", aspect="auto", vmin=0)
+    ax.set_xticks(range(len(tenure_labels)), tenure_labels)
+    ax.set_yticks(range(len(contracts)), contracts)
+    for i, contract in enumerate(contracts):
+        for j, band in enumerate(tenure_labels):
+            group = segments.get(contract + " | " + band, {})
+            ax.text(j, i,
+                    f"{matrix[i,j]:,.0f}\\n(n={group.get('customers', 0)})",
+                    ha="center", va="center", fontsize=9)
+    ax.set_title("Contract × tenure: assumed net vs no contact (NOT observed profit)")
+    fig.colorbar(im, ax=ax, label="Hypothetical net contribution ($)")
+    fig.tight_layout()
+    fig.savefig(dest / "segment_scenarios.svg", metadata={"Date": None})
+    plt.close(fig)
+
+    fig, ax = plt.subplots(figsize=(8.8, 3.7))
+    ax.errorbar(
+        uncertain["median"], [0],
+        xerr=[[uncertain["median"] - uncertain["p05"]],
+              [uncertain["p95"] - uncertain["median"]]],
+        fmt="o", capsize=8, linewidth=3, color="#477da1",
+        label="Assumed efficacy uncertainty 5–95%"
+    )
+    ax.axvline(0, color="#555", linestyle="--", label="No contact")
+    ax.set(yticks=[0], yticklabels=["Top 10% allocation"],
+           xlabel="Hypothetical net contribution ($)",
+           title="Scenario uncertainty (NOT observed confidence interval)")
+    ax.legend(loc="upper left")
+    fig.tight_layout()
+    fig.savefig(dest / "scenario_uncertainty.svg", metadata={"Date": None})
+    plt.close(fig)
+
     (dest / "interpretation.md").write_text(md)
     return report
 
