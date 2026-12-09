@@ -5,6 +5,7 @@ The original dataset is ONE customer snapshot: there are no real transactions,
 events, timestamps, interventions or longitudinal churn labels to infer.
 """
 import argparse
+from contextlib import closing
 import hashlib
 import json
 import os
@@ -98,16 +99,25 @@ def _counts(connection):
 
 
 def _validate_database(connection, count):
+    """Fail closed on incomplete or inconsistent relational data."""
     counts = _counts(connection)
-    assert counts["dim_customer"] == counts["fact_subscription_snapshot"] == counts["fact_churn_label"] == count
-    assert counts["dim_service"] == len(SERVICE_COLUMNS)
-    assert counts["bridge_customer_service"] == count * len(SERVICE_COLUMNS)
+    for table in ("dim_customer", "fact_subscription_snapshot", "fact_churn_label"):
+        if counts[table] != count:
+            raise ValueError(f"{table}: expected {count}, found {counts[table]}")
+    if counts["dim_service"] != len(SERVICE_COLUMNS):
+        raise ValueError("Incorrect number of service dimensions")
+    if counts["bridge_customer_service"] != count * len(SERVICE_COLUMNS):
+        raise ValueError("Incomplete customer-to-service bridge")
     for view in ("v_customer_model_input", "v_customer_scoring_input", "v_customer_intelligence"):
-        assert connection.execute(f"SELECT COUNT(*) FROM {view}").fetchone()[0] == count, view
-    assert connection.execute("PRAGMA foreign_key_check").fetchall() == [], "Broken foreign keys"
-    assert connection.execute(
+        rows = connection.execute(f"SELECT COUNT(*) FROM {view}").fetchone()[0]
+        if rows != count:
+            raise ValueError(f"{view}: expected {count}, found {rows}")
+    if connection.execute("PRAGMA foreign_key_check").fetchall():
+        raise ValueError("Broken foreign key relationships")
+    if connection.execute(
         "SELECT COUNT(*) FROM v_customer_model_input WHERE Churn NOT IN ('Yes','No')"
-    ).fetchone()[0] == 0
+    ).fetchone()[0]:
+        raise ValueError("Invalid churn labels in model view")
     return counts
 
 
@@ -198,7 +208,7 @@ def build_warehouse(source, output_dir="warehouse_outputs", replace=False):
     mode = "built"
     existing = db_path.exists()
     if existing and not replace:
-        with sqlite3.connect(db_path) as connection:
+        with closing(sqlite3.connect(db_path)) as connection:
             connection.execute("PRAGMA foreign_keys=ON")
             manifest = connection.execute(
                 "SELECT source_sha256, schema_version, source_record_count FROM source_manifest"
@@ -212,7 +222,7 @@ def build_warehouse(source, output_dir="warehouse_outputs", replace=False):
         if temporary.exists():
             temporary.unlink()
         try:
-            with sqlite3.connect(temporary) as connection:
+            with closing(sqlite3.connect(temporary)) as connection:
                 connection.execute("PRAGMA foreign_keys=ON")
                 _load_database(connection, validated, source, sha)
                 _validate_database(connection, len(validated))
@@ -221,7 +231,7 @@ def build_warehouse(source, output_dir="warehouse_outputs", replace=False):
             if temporary.exists():
                 temporary.unlink()
 
-    with sqlite3.connect(db_path) as connection:
+    with closing(sqlite3.connect(db_path)) as connection:
         connection.execute("PRAGMA foreign_keys=ON")
         counts = _validate_database(connection, len(validated))
         exports = export_views(connection, output_dir)
