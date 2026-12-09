@@ -26,7 +26,7 @@ jobs:
       - run: churn-build-mart
       - run: python tests/assert_mart.py
       - run: python -m compileall -q churn_platform Customer_Churn_Prediction.py
-      - run: python -m unittest discover -s tests -v
+      - run: python -m unittest discover -s tests -p 'test_[!t]*.py' -v
       - run: python Customer_Churn_Prediction.py
       - run: test -s decision_results.json && test -s retention_targeting.csv
       - run: cp evaluation_results.json /tmp/legacy_results.json
@@ -55,6 +55,17 @@ jobs:
           assert pred.churn_probability.between(0, 1).all()
           print('Serialized model and raw-input predictions verified')
           PY
+      - name: Prepare isolated tracking runtime
+        run: |
+          python -m venv /tmp/churn-tracking-venv
+          /tmp/churn-tracking-venv/bin/python -m pip install -r requirements-tracking.txt
+          /tmp/churn-tracking-venv/bin/python -m pip check
+      - name: Track evaluated model in MLflow
+        run: /tmp/churn-tracking-venv/bin/python -m churn_platform.tracking
+      - name: Tracking-unit tests in isolated environment
+        run: /tmp/churn-tracking-venv/bin/python -m unittest discover -s tests -p 'test_tracking.py' -v
+      - name: Audit MLflow metadata and stored model
+        run: /tmp/churn-tracking-venv/bin/python tests/assert_tracking.py
       - uses: actions/upload-artifact@v4
         with:
           name: validation-results
@@ -65,3 +76,5 @@ jobs:
             retention_targeting.csv
             customer_feature_mart.csv
             mart_quality_report.json
+            tracking_summary.json
+            mlruns_local/
