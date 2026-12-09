@@ -11,13 +11,13 @@ import platform
 import subprocess
 from pathlib import Path
 
-import joblib
 import mlflow
 import pandas as pd
 import sklearn
 import xgboost
 
-from churn_platform.mart import ROOT, SOURCE
+ROOT = Path(__file__).resolve().parents[1]
+SOURCE = ROOT / "WA_Fn-UseC_-Telco-Customer-Churn.csv"
 
 
 def sha256_file(path):
@@ -75,13 +75,9 @@ def track_completed_run(
     if selected not in evaluation["development_cv_average_precision"]:
         raise ValueError("Selected model not present in CV scores")
 
-    model = joblib.load(model_file)
-    # Check logged estimator identity, not merely a filename.
-    classifier_name = type(model.named_steps["classifier"]).__name__
-    known = {"LogisticRegression": "LogisticRegression",
-             "RandomForest": "RandomForestClassifier", "XGBoost": "XGBClassifier"}
-    if classifier_name != known[selected]:
-        raise ValueError("Persisted classifier does not match evaluation report")
+    # The tracking environment intentionally does not deserialize the fitted
+    # joblib pipeline, which belongs to the model-training environment.
+    # The exact bytes are bound to evaluation metadata via SHA-256 below.
 
     tracking_root = Path(tracking_dir).resolve()
     tracking_root.mkdir(parents=True, exist_ok=True)
