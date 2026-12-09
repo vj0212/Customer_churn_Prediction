@@ -1,0 +1,259 @@
+{
+  "model": {
+    "selected_model": "LogisticRegression",
+    "cv_average_precision": {
+      "LogisticRegression": 0.672959058457953,
+      "RandomForest": 0.6579014497833617,
+      "XGBoost": 0.6655592565575603
+    },
+    "holdout_average_precision": 0.6651700105564523,
+    "holdout_churn_prevalence": 0.2654364797728886
+  },
+  "retention": {
+    "default": {
+      "threshold": 0.5,
+      "targeted_customers": 298,
+      "precision": 0.6677852348993288,
+      "recall": 0.5320855614973262,
+      "f2": 0.5546265328874025
+    },
+    "development_selected": {
+      "threshold": 0.15545352536025975,
+      "targeted_customers": 744,
+      "precision": 0.4489247311827957,
+      "recall": 0.893048128342246,
+      "f2": 0.7455357142857143
+    },
+    "top_k": {
+      "5": {
+        "targeted_customers": 71,
+        "observed_churners": 61,
+        "precision_at_k": 0.8591549295774648,
+        "recall_at_k": 0.16310160427807488,
+        "lift_at_k": 3.236762822926866
+      },
+      "10": {
+        "targeted_customers": 141,
+        "observed_churners": 110,
+        "precision_at_k": 0.7801418439716312,
+        "recall_at_k": 0.29411764705882354,
+        "lift_at_k": 2.939090529828953
+      },
+      "20": {
+        "targeted_customers": 282,
+        "observed_churners": 191,
+        "precision_at_k": 0.6773049645390071,
+        "recall_at_k": 0.5106951871657754,
+        "lift_at_k": 2.5516649599878636
+      },
+      "30": {
+        "targeted_customers": 423,
+        "observed_churners": 248,
+        "precision_at_k": 0.5862884160756501,
+        "recall_at_k": 0.6631016042780749,
+        "lift_at_k": 2.208771064841152
+      }
+    }
+  },
+  "value": {
+    "methodology": {
+      "source": "IBM Telco cross-sectional customer snapshot",
+      "ranking_scope": "untouched holdout only; retrospective descriptive comparisons",
+      "policy_selection_based_on_holdout": false,
+      "value_proxy": "MonthlyCharges * tenure: retrospective historical proxy, NOT CLV",
+      "priority_index": "churn_probability * MonthlyCharges; uncalibrated, NOT expected loss",
+      "limitations": "No churn event times, treatment data, cohort histories, or causal savings estimates."
+    },
+    "source_customers": 7043,
+    "holdout_customers": 1409,
+    "holdout_observed_churners": 374,
+    "holdout_observed_churn_monthly_charges": 27214.9,
+    "by_contract": {
+      "Month-to-month": {
+        "customers": 3875,
+        "observed_churners": 1655,
+        "observed_churn_rate": 0.4270967741935484,
+        "monthly_charge_sum": 257294.15000000002,
+        "mean_monthly_charge": 66.39849032258066,
+        "historical_revenue_proxy_sum": 5309195.75
+      },
+      "One year": {
+        "customers": 1473,
+        "observed_churners": 166,
+        "observed_churn_rate": 0.11269517990495587,
+        "monthly_charge_sum": 95816.6,
+        "mean_monthly_charge": 65.04860828241684,
+        "historical_revenue_proxy_sum": 4462938.05
+      },
+      "Two year": {
+        "customers": 1695,
+        "observed_churners": 48,
+        "observed_churn_rate": 0.02831858407079646,
+        "monthly_charge_sum": 103005.84999999999,
+        "mean_monthly_charge": 60.77041297935103,
+        "historical_revenue_proxy_sum": 6282957.65
+      }
+    },
+    "by_tenure": {
+      "New (0-6)": {
+        "customers": 1481,
+        "observed_churners": 784,
+        "observed_churn_rate": 0.5293720459149224,
+        "monthly_charge_sum": 81067.95000000001,
+        "mean_monthly_charge": 54.73865631330183,
+        "historical_revenue_proxy_sum": 211335.89999999997
+      },
+      "Mid (7-24)": {
+        "customers": 1729,
+        "observed_churners": 547,
+        "observed_churn_rate": 0.31636784268363216,
+        "monthly_charge_sum": 104391.65000000001,
+        "mean_monthly_charge": 60.376894158473114,
+        "historical_revenue_proxy_sum": 1543830.5
+      },
+      "Loyal (25+)": {
+        "customers": 3833,
+        "observed_churners": 538,
+        "observed_churn_rate": 0.14036003130707017,
+        "monthly_charge_sum": 270657.0,
+        "mean_monthly_charge": 70.6123141142708,
+        "historical_revenue_proxy_sum": 14299925.05
+      }
+    },
+    "top_k": {
+      "5": {
+        "risk": {
+          "targeted_customers": 71,
+          "observed_churners": 61,
+          "observed_churn_precision": 0.8591549295774648,
+          "observed_churn_recall": 0.16310160427807488,
+          "targeted_monthly_charge_sum": 5734.799999999999,
+          "observed_churn_monthly_charge_sum": 4900.450000000001
+        },
+        "risk_times_monthly_charge": {
+          "targeted_customers": 71,
+          "observed_churners": 52,
+          "observed_churn_precision": 0.7323943661971831,
+          "observed_churn_recall": 0.13903743315508021,
+          "targeted_monthly_charge_sum": 6504.250000000001,
+          "observed_churn_monthly_charge_sum": 4771.25
+        }
+      },
+      "10": {
+        "risk": {
+          "targeted_customers": 141,
+          "observed_churners": 110,
+          "observed_churn_precision": 0.7801418439716312,
+          "observed_churn_recall": 0.29411764705882354,
+          "targeted_monthly_charge_sum": 11236.15,
+          "observed_churn_monthly_charge_sum": 8656.05
+        },
+        "risk_times_monthly_charge": {
+          "targeted_customers": 141,
+          "observed_churners": 103,
+          "observed_churn_precision": 0.7304964539007093,
+          "observed_churn_recall": 0.27540106951871657,
+          "targeted_monthly_charge_sum": 12321.099999999999,
+          "observed_churn_monthly_charge_sum": 8892.499999999998
+        }
+      },
+      "20": {
+        "risk": {
+          "targeted_customers": 282,
+          "observed_churners": 191,
+          "observed_churn_precision": 0.6773049645390071,
+          "observed_churn_recall": 0.5106951871657754,
+          "targeted_monthly_charge_sum": 21804.85,
+          "observed_churn_monthly_charge_sum": 14777.05
+        },
+        "risk_times_monthly_charge": {
+          "targeted_customers": 282,
+          "observed_churners": 178,
+          "observed_churn_precision": 0.6312056737588653,
+          "observed_churn_recall": 0.47593582887700536,
+          "targeted_monthly_charge_sum": 24605.600000000002,
+          "observed_churn_monthly_charge_sum": 15273.85
+        }
+      }
+    }
+  },
+  "reliability_bins": [
+    {
+      "bin": 0,
+      "count": 551,
+      "mean_score": 0.0368470213673954,
+      "observed_churn_rate": 0.039927404718693285
+    },
+    {
+      "bin": 1,
+      "count": 182,
+      "mean_score": 0.14637610062913667,
+      "observed_churn_rate": 0.16483516483516483
+    },
+    {
+      "bin": 2,
+      "count": 140,
+      "mean_score": 0.2474296800272169,
+      "observed_churn_rate": 0.2571428571428571
+    },
+    {
+      "bin": 3,
+      "count": 116,
+      "mean_score": 0.3503641826587317,
+      "observed_churn_rate": 0.33620689655172414
+    },
+    {
+      "bin": 4,
+      "count": 122,
+      "mean_score": 0.4487158150484402,
+      "observed_churn_rate": 0.39344262295081966
+    },
+    {
+      "bin": 5,
+      "count": 103,
+      "mean_score": 0.5488704629270236,
+      "observed_churn_rate": 0.5825242718446602
+    },
+    {
+      "bin": 6,
+      "count": 77,
+      "mean_score": 0.6481567497416064,
+      "observed_churn_rate": 0.5454545454545454
+    },
+    {
+      "bin": 7,
+      "count": 60,
+      "mean_score": 0.7474752301319013,
+      "observed_churn_rate": 0.7833333333333333
+    },
+    {
+      "bin": 8,
+      "count": 52,
+      "mean_score": 0.8409839228637994,
+      "observed_churn_rate": 0.8461538461538461
+    },
+    {
+      "bin": 9,
+      "count": 6,
+      "mean_score": 0.9231831130449653,
+      "observed_churn_rate": 1.0
+    }
+  ],
+  "figure_names": [
+    "contract_churn",
+    "tenure_churn",
+    "cross_validation",
+    "precision_recall",
+    "retention_policy",
+    "top_k_lift",
+    "score_reliability",
+    "value_prioritization"
+  ],
+  "source_scope": "Contract/tenure: entire observed snapshot; model/targeting: untouched holdout",
+  "caveats": [
+    "Observed churn prevalence is not a survival estimate.",
+    "MonthlyCharges times churn score is an uncalibrated prioritization index, not expected revenue loss.",
+    "No treatment response or recoverable revenue is observed.",
+    "Holdout policies are descriptive comparisons, not tuned against holdout labels."
+  ]
+}

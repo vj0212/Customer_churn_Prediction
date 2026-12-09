@@ -237,3 +237,51 @@ pip install -r requirements.txt
 2. Lundberg SHAP Documentation
 3. Scikit-learn ML Pipelines
    
+
+---
+
+## Evidence-backed visual analytics (Batches 1–7)
+
+Eight reproducible, numerical SVG charts are generated from the actual source data
+and validated holdout predictions. [Open the full visual report with interpretation,
+denominators and caveats](docs/figures/interpretation.md).
+
+### Observed contract churn (cross-sectional, not causal)
+
+![Observed churn rates by contract](docs/figures/contract_churn.svg)
+
+Across 7,043 source records, 1,655/3,875 month-to-month customers (42.71%)
+were labeled churned, versus 48/1,695 two-year customers (2.83%).
+This association does not imply that changing contracts prevents churn.
+
+### Holdout precision–recall curve
+
+![Precision recall on holdout](docs/figures/precision_recall.svg)
+
+Holdout Average Precision = **0.6652**; underlying churn prevalence =
+**374/1,409 = 26.54%**. Distinguish Average Precision from trapezoidal
+PR-AUC.
+
+### Retention threshold and campaign capacity
+
+![Retention threshold policy](docs/figures/retention_policy.svg)
+
+The development-selected threshold **0.1555** increased holdout recall from
+**53.21%** to **89.30%**, while lowering precision from **66.78%** to
+**44.89%** and increasing contacts from **298** to **744**. Threshold
+selection used development-fold predictions, never holdout labels.
+
+### Customer-value prioritization (new in Batch 7)
+
+![Observed churn and monthly charge coverage at top K](docs/figures/value_prioritization.svg)
+
+At 10% campaign capacity (141 customers), risk-only ranking captured
+**110** observed churners with **8,656.05** in associated monthly charges;
+risk × MonthlyCharges captured **103** churners with **8,892.50** in charges.
+Neither is actual retained revenue, calibrated expected loss, CLV,
+or causal uplift.
+
+The [full illustrated report](docs/figures/interpretation.md) additionally
+covers tenure, cross-validation model comparisons, top-K lift and
+probability reliability. Rebuild the underlying evidence by running
+`churn-train`, `churn-value`, and `churn-report`.
