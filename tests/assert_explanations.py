@@ -66,3 +66,38 @@ print(json.dumps({
     "local_example_score": local["churn_probability"],
     "explanation_svgs": summary["figures"],
 }, indent=2))
+
+# Verify that the published GitHub gallery has not drifted from the current
+# mathematically validated explanation outputs. SVG rendering coordinates may
+# vary slightly; check semantic labels and nearly equal numeric provenance.
+import xml.etree.ElementTree as ET
+
+def approximately_equal(left, right, path="root"):
+    if isinstance(left, dict):
+        assert isinstance(right, dict) and left.keys() == right.keys(), path
+        for key in left:
+            approximately_equal(left[key], right[key], path + "." + key)
+    elif isinstance(left, list):
+        assert isinstance(right, list) and len(left) == len(right), path
+        for idx, (l, r) in enumerate(zip(left, right)):
+            approximately_equal(l, r, path + "." + str(idx))
+    elif isinstance(left, (int, float)) and not isinstance(left, bool):
+        assert isinstance(right, (int, float)) and math.isclose(
+            left, right, rel_tol=1e-6, abs_tol=1e-7
+        ), f"Numeric explanation drift at {path}: {left} vs {right}"
+    else:
+        assert left == right, path
+
+versioned = Path("docs/explanations")
+assert (versioned / "summary.json").is_file()
+assert (versioned / "interpretation.md").is_file()
+approximately_equal(json.loads((versioned / "summary.json").read_text()), summary)
+assert (versioned / "interpretation.md").read_text() == (root / "interpretation.md").read_text()
+for name in summary["figures"]:
+    old = ET.parse(versioned / name)
+    regenerated = ET.parse(root / name)
+    def chart_labels(tree):
+        return [str(node.text) for node in tree.iter()
+                if node.tag.endswith("}text") and node.text]
+    assert chart_labels(old) == chart_labels(regenerated), f"Explanatory chart label drift: {name}"
+print("Versioned explanation figures and numerical provenance verified.")

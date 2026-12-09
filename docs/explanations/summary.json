@@ -1,0 +1,153 @@
+{
+  "model": "LogisticRegression",
+  "sample_scope": "1409 held-out scored customers; NEVER used to refit or select the model",
+  "holdout_rows_explained": 1409,
+  "fitted_baseline_log_odds": -0.3933549478757664,
+  "maximum_saved_score_discrepancy": 0.0,
+  "top_global_contributions": [
+    {
+      "transformed_feature": "num__MonthlyCharges",
+      "mean_absolute_log_odds_contribution": 1.3174657496340583,
+      "mean_signed_log_odds_contribution": 0.0428621395054609
+    },
+    {
+      "transformed_feature": "num__TotalCharges_log",
+      "mean_absolute_log_odds_contribution": 0.8624468399439285,
+      "mean_signed_log_odds_contribution": 0.03786849154200496
+    },
+    {
+      "transformed_feature": "num__ServiceCount",
+      "mean_absolute_log_odds_contribution": 0.7633751711043728,
+      "mean_signed_log_odds_contribution": -0.04182381402175833
+    },
+    {
+      "transformed_feature": "cat__InternetService_Fiber optic",
+      "mean_absolute_log_odds_contribution": 0.578703515483425,
+      "mean_signed_log_odds_contribution": 0.578703515483425
+    },
+    {
+      "transformed_feature": "cat__SeniorCitizen_0",
+      "mean_absolute_log_odds_contribution": 0.44950686251844285,
+      "mean_signed_log_odds_contribution": -0.44950686251844285
+    },
+    {
+      "transformed_feature": "cat__InternetService_DSL",
+      "mean_absolute_log_odds_contribution": 0.41633356336133337,
+      "mean_signed_log_odds_contribution": -0.41633356336133337
+    },
+    {
+      "transformed_feature": "cat__Contract_Month-to-month",
+      "mean_absolute_log_odds_contribution": 0.38234860335767695,
+      "mean_signed_log_odds_contribution": 0.38234860335767695
+    },
+    {
+      "transformed_feature": "cat__Contract_Two year",
+      "mean_absolute_log_odds_contribution": 0.23859123963645518,
+      "mean_signed_log_odds_contribution": -0.23859123963645518
+    },
+    {
+      "transformed_feature": "num__SeniorCitizen_MonthlyCharges",
+      "mean_absolute_log_odds_contribution": 0.15313540108743168,
+      "mean_signed_log_odds_contribution": 0.004103589765120764
+    },
+    {
+      "transformed_feature": "cat__PaperlessBilling_No",
+      "mean_absolute_log_odds_contribution": 0.14506173903548272,
+      "mean_signed_log_odds_contribution": -0.14506173903548272
+    },
+    {
+      "transformed_feature": "num__tenure",
+      "mean_absolute_log_odds_contribution": 0.1406482953934563,
+      "mean_signed_log_odds_contribution": -0.0036551269393383184
+    },
+    {
+      "transformed_feature": "cat__OnlineSecurity_No",
+      "mean_absolute_log_odds_contribution": 0.13278928780795693,
+      "mean_signed_log_odds_contribution": 0.13278928780795693
+    },
+    {
+      "transformed_feature": "cat__StreamingMovies_Yes",
+      "mean_absolute_log_odds_contribution": 0.1285074228745097,
+      "mean_signed_log_odds_contribution": 0.1285074228745097
+    },
+    {
+      "transformed_feature": "cat__StreamingTV_Yes",
+      "mean_absolute_log_odds_contribution": 0.12614538471221295,
+      "mean_signed_log_odds_contribution": 0.12614538471221295
+    },
+    {
+      "transformed_feature": "num__HistoricalRevenue",
+      "mean_absolute_log_odds_contribution": 0.11887344912875064,
+      "mean_signed_log_odds_contribution": 0.006319111825974108
+    }
+  ],
+  "highest_risk_case_anonymized": {
+    "churn_probability": 0.9432282201685873,
+    "model_log_odds": 2.8102689000673404,
+    "baseline_log_odds": -0.3933549478757664,
+    "top_risk_increasing": [
+      {
+        "transformed_feature": "num__TotalCharges_log",
+        "log_odds_contribution": 1.6057832759118962
+      },
+      {
+        "transformed_feature": "cat__InternetService_Fiber optic",
+        "log_odds_contribution": 1.3301684393411952
+      },
+      {
+        "transformed_feature": "cat__Contract_Month-to-month",
+        "log_odds_contribution": 0.6969329652405714
+      },
+      {
+        "transformed_feature": "cat__StreamingTV_Yes",
+        "log_odds_contribution": 0.34646948744543804
+      },
+      {
+        "transformed_feature": "cat__StreamingMovies_Yes",
+        "log_odds_contribution": 0.342281585690327
+      },
+      {
+        "transformed_feature": "num__ServiceCount",
+        "log_odds_contribution": 0.32685631271697113
+      }
+    ],
+    "top_risk_decreasing": [
+      {
+        "transformed_feature": "num__MonthlyCharges",
+        "log_odds_contribution": -1.537447246422244
+      },
+      {
+        "transformed_feature": "num__SeniorCitizen_MonthlyCharges",
+        "log_odds_contribution": -0.5863677768061392
+      },
+      {
+        "transformed_feature": "cat__TenureSegment_New",
+        "log_odds_contribution": -0.23952796561138062
+      },
+      {
+        "transformed_feature": "num__tenure",
+        "log_odds_contribution": -0.2020586266575952
+      },
+      {
+        "transformed_feature": "cat__gender_Male",
+        "log_odds_contribution": -0.1589969637726488
+      },
+      {
+        "transformed_feature": "cat__Partner_Yes",
+        "log_odds_contribution": -0.1387158304319191
+      }
+    ],
+    "other_feature_log_odds_contribution": 1.4182461912986344,
+    "interpretation": "Additive fitted-model log-odds explanation, NOT an effect of changing the customer's attributes or taking a retention action."
+  },
+  "figures": [
+    "global_log_odds.svg",
+    "example_log_odds.svg"
+  ],
+  "claim_boundaries": [
+    "Transformed-feature log-odds contributions sum to the fitted model score.",
+    "These are not SHAP values, causal explanations, treatment effects or intervention recommendations.",
+    "Holdout was used only for descriptive diagnostics, not for fitting or policy selection.",
+    "Input features may correlate with protected attributes: explanations must not justify discriminatory retention targeting."
+  ]
+}
