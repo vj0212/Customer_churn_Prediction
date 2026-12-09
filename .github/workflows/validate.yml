@@ -21,6 +21,7 @@ jobs:
           python-version: '3.11'
       - run: pip install -r requirements.txt
       - run: pip check
+      - run: churn-train --help
       - run: python -m compileall -q churn_platform Customer_Churn_Prediction.py
       - run: python -m unittest discover -s tests -v
       - run: python Customer_Churn_Prediction.py
