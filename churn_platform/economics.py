@@ -183,6 +183,12 @@ def make_report(source=SOURCE, predictions="retention_targeting.csv",
     action_counts = {str(k): int(v) for k, v in portfolio.action.value_counts().items()}
     top = curve.loc[(curve.policy == "net_benefit") &
                     (curve.capacity_fraction == .10)].iloc[0].to_dict()
+    # pandas casts missing break-even figures (zero-contact scenarios) to NaN;
+    # serialize them explicitly as JSON null, never non-standard NaN.
+    json_rows = [
+        {k: (None if pd.isna(v) else v) for k, v in row.items()}
+        for row in curve.to_dict("records")
+    ]
     report = {
         "source": "Real static Telco HOLDOUT features and model scores, no intervention labels",
         "financial_evidence": "Entirely hypothetical scenarios, not observed profits or actual causal uplift",
@@ -191,7 +197,7 @@ def make_report(source=SOURCE, predictions="retention_targeting.csv",
         "assumptions": asdict(assumptions),
         "action_library": ACTIONS,
         "action_counts": action_counts,
-        "capacity_policies": curve.to_dict("records"),
+        "capacity_policies": json_rows,
         "top_10_percent": top,
         "top_10_percent_scenario_interval": uncertain,
         "limitations": [
