@@ -52,4 +52,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: validation-results
-          path: |\n            evaluation_results.json\n            installed_dependencies.txt
+          path: |
+            evaluation_results.json
+            installed_dependencies.txt
