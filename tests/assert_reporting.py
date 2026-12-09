@@ -49,8 +49,10 @@ def numeric_equivalence(a, b, label="root"):
         for i, (left, right) in enumerate(zip(a, b)):
             numeric_equivalence(left, right, label + "." + str(i))
     elif isinstance(a, (float, int)) and not isinstance(a, bool):
+        # LogisticRegression fold predictions can differ by ~1e-9 across
+        # nominally equivalent CI runs; reporting rounds to >=4 decimals.
         assert isinstance(b, (float, int)) and math.isclose(
-            a, b, rel_tol=1e-8, abs_tol=1e-9
+            a, b, rel_tol=1e-6, abs_tol=1e-7
         ), f"Numerical chart drift: {label}: {a} vs {b}"
     else:
         assert a == b, f"Chart metadata drift: {label}"
