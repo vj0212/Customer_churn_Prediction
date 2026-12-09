@@ -1,0 +1,335 @@
+{
+  "source": "Real static Telco HOLDOUT features and model scores, no intervention labels",
+  "financial_evidence": "Entirely hypothetical scenarios, not observed profits or actual causal uplift",
+  "observed_churn_used_for_decisions": false,
+  "population": 1409,
+  "assumptions": {
+    "margin": 0.6,
+    "months": 6,
+    "effect_multiplier": 1.0,
+    "draws": 1000,
+    "seed": 42
+  },
+  "action_library": {
+    "onboarding": {
+      "effect": 0.12,
+      "contact": 5.0,
+      "offer": 6.0,
+      "why": "Tenure up to six months: offer setup and bill explanation."
+    },
+    "service_review": {
+      "effect": 0.18,
+      "contact": 5.0,
+      "offer": 12.0,
+      "why": "Fiber customer without technical support: service review."
+    },
+    "plan_review": {
+      "effect": 0.2,
+      "contact": 5.0,
+      "offer": 18.0,
+      "why": "Month-to-month customer: optional contract-plan review."
+    },
+    "care_check": {
+      "effect": 0.08,
+      "contact": 5.0,
+      "offer": 8.0,
+      "why": "General customer-care review."
+    }
+  },
+  "action_counts": {
+    "no_contact": 976,
+    "service_review": 338,
+    "plan_review": 60,
+    "onboarding": 35
+  },
+  "segment_scenarios": {
+    "Month-to-month | New (0\u20136)": {
+      "customers": 291,
+      "hypothetical_contacts": 165,
+      "modeled_net_if_all_positive_offers": 2956.6106974085205,
+      "no_contact_baseline_increment": 0.0
+    },
+    "Month-to-month | Mid (7\u201324)": {
+      "customers": 266,
+      "hypothetical_contacts": 137,
+      "modeled_net_if_all_positive_offers": 1940.1645628806077,
+      "no_contact_baseline_increment": 0.0
+    },
+    "Month-to-month | Established (25+)": {
+      "customers": 216,
+      "hypothetical_contacts": 106,
+      "modeled_net_if_all_positive_offers": 1063.6468163648578,
+      "no_contact_baseline_increment": 0.0
+    },
+    "One year | New (0\u20136)": {
+      "customers": 16,
+      "hypothetical_contacts": 3,
+      "modeled_net_if_all_positive_offers": 18.916314570558974,
+      "no_contact_baseline_increment": 0.0
+    },
+    "One year | Mid (7\u201324)": {
+      "customers": 51,
+      "hypothetical_contacts": 5,
+      "modeled_net_if_all_positive_offers": 39.198325666683054,
+      "no_contact_baseline_increment": 0.0
+    },
+    "One year | Established (25+)": {
+      "customers": 233,
+      "hypothetical_contacts": 17,
+      "modeled_net_if_all_positive_offers": 51.13012474282779,
+      "no_contact_baseline_increment": 0.0
+    },
+    "Two year | New (0\u20136)": {
+      "customers": 4,
+      "hypothetical_contacts": 0,
+      "modeled_net_if_all_positive_offers": 0.0,
+      "no_contact_baseline_increment": 0.0
+    },
+    "Two year | Mid (7\u201324)": {
+      "customers": 27,
+      "hypothetical_contacts": 0,
+      "modeled_net_if_all_positive_offers": 0.0,
+      "no_contact_baseline_increment": 0.0
+    },
+    "Two year | Established (25+)": {
+      "customers": 305,
+      "hypothetical_contacts": 0,
+      "modeled_net_if_all_positive_offers": 0.0,
+      "no_contact_baseline_increment": 0.0
+    }
+  },
+  "capacity_policies": [
+    {
+      "policy": "net_benefit",
+      "capacity_fraction": 0.0,
+      "capacity": 0,
+      "contacts": 0,
+      "modeled_gross": 0.0,
+      "modeled_cost": 0.0,
+      "modeled_net": 0.0,
+      "common_effect_break_even": null
+    },
+    {
+      "policy": "risk_only",
+      "capacity_fraction": 0.0,
+      "capacity": 0,
+      "contacts": 0,
+      "modeled_gross": 0.0,
+      "modeled_cost": 0.0,
+      "modeled_net": 0.0,
+      "common_effect_break_even": null
+    },
+    {
+      "policy": "risk_times_charges",
+      "capacity_fraction": 0.0,
+      "capacity": 0,
+      "contacts": 0,
+      "modeled_gross": 0.0,
+      "modeled_cost": 0.0,
+      "modeled_net": 0.0,
+      "common_effect_break_even": null
+    },
+    {
+      "policy": "net_benefit",
+      "capacity_fraction": 0.05,
+      "capacity": 71,
+      "contacts": 71,
+      "modeled_gross": 3467.9608396233434,
+      "modeled_cost": 1297.0,
+      "modeled_net": 2170.9608396233434,
+      "common_effect_break_even": 0.06912815713613396
+    },
+    {
+      "policy": "risk_only",
+      "capacity_fraction": 0.05,
+      "capacity": 71,
+      "contacts": 71,
+      "modeled_gross": 3246.0393323679646,
+      "modeled_cost": 1279.0,
+      "modeled_net": 1967.0393323679646,
+      "common_effect_break_even": 0.07254236453369937
+    },
+    {
+      "policy": "risk_times_charges",
+      "capacity_fraction": 0.05,
+      "capacity": 71,
+      "contacts": 71,
+      "modeled_gross": 3473.2348590551283,
+      "modeled_cost": 1303.0,
+      "modeled_net": 2170.2348590551283,
+      "common_effect_break_even": 0.0694352650657888
+    },
+    {
+      "policy": "net_benefit",
+      "capacity_fraction": 0.1,
+      "capacity": 141,
+      "contacts": 141,
+      "modeled_gross": 6128.404255277807,
+      "modeled_cost": 2517.0,
+      "modeled_net": 3611.4042552778074,
+      "common_effect_break_even": 0.07531286811994772
+    },
+    {
+      "policy": "risk_only",
+      "capacity_fraction": 0.1,
+      "capacity": 141,
+      "contacts": 141,
+      "modeled_gross": 5882.728725879698,
+      "modeled_cost": 2463.0,
+      "modeled_net": 3419.728725879698,
+      "common_effect_break_even": 0.07608278896405174
+    },
+    {
+      "policy": "risk_times_charges",
+      "capacity_fraction": 0.1,
+      "capacity": 141,
+      "contacts": 141,
+      "modeled_gross": 6118.867433549247,
+      "modeled_cost": 2511.0,
+      "modeled_net": 3607.867433549247,
+      "common_effect_break_even": 0.07509171975529391
+    },
+    {
+      "policy": "net_benefit",
+      "capacity_fraction": 0.2,
+      "capacity": 282,
+      "contacts": 282,
+      "modeled_gross": 10467.085547226718,
+      "modeled_cost": 4986.0,
+      "modeled_net": 5481.085547226718,
+      "common_effect_break_even": 0.08694519069528732
+    },
+    {
+      "policy": "risk_only",
+      "capacity_fraction": 0.2,
+      "capacity": 282,
+      "contacts": 282,
+      "modeled_gross": 9975.819062327202,
+      "modeled_cost": 4806.0,
+      "modeled_net": 5169.819062327202,
+      "common_effect_break_even": 0.08631769878326818
+    },
+    {
+      "policy": "risk_times_charges",
+      "capacity_fraction": 0.2,
+      "capacity": 282,
+      "contacts": 282,
+      "modeled_gross": 10501.80507931626,
+      "modeled_cost": 5034.0,
+      "modeled_net": 5467.80507931626,
+      "common_effect_break_even": 0.08769186933508408
+    },
+    {
+      "policy": "net_benefit",
+      "capacity_fraction": 0.3,
+      "capacity": 423,
+      "contacts": 423,
+      "modeled_gross": 13377.614269952068,
+      "modeled_cost": 7311.0,
+      "modeled_net": 6066.614269952068,
+      "common_effect_break_even": 0.09825507230269957
+    },
+    {
+      "policy": "risk_only",
+      "capacity_fraction": 0.3,
+      "capacity": 423,
+      "contacts": 423,
+      "modeled_gross": 13401.343446991606,
+      "modeled_cost": 7341.0,
+      "modeled_net": 6060.3434469916065,
+      "common_effect_break_even": 0.09854537656403461
+    },
+    {
+      "policy": "risk_times_charges",
+      "capacity_fraction": 0.3,
+      "capacity": 423,
+      "contacts": 423,
+      "modeled_gross": 13429.765909791244,
+      "modeled_cost": 7365.0,
+      "modeled_net": 6064.765909791244,
+      "common_effect_break_even": 0.09882810240121814
+    },
+    {
+      "policy": "net_benefit",
+      "capacity_fraction": 0.5,
+      "capacity": 705,
+      "contacts": 433,
+      "modeled_gross": 13580.666841634058,
+      "modeled_cost": 7511.0,
+      "modeled_net": 6069.666841634058,
+      "common_effect_break_even": 0.09949682970189284
+    },
+    {
+      "policy": "risk_only",
+      "capacity_fraction": 0.5,
+      "capacity": 705,
+      "contacts": 433,
+      "modeled_gross": 13580.666841634056,
+      "modeled_cost": 7511.0,
+      "modeled_net": 6069.666841634056,
+      "common_effect_break_even": 0.09949682970189284
+    },
+    {
+      "policy": "risk_times_charges",
+      "capacity_fraction": 0.5,
+      "capacity": 705,
+      "contacts": 433,
+      "modeled_gross": 13580.666841634054,
+      "modeled_cost": 7511.0,
+      "modeled_net": 6069.666841634054,
+      "common_effect_break_even": 0.09949682970189284
+    },
+    {
+      "policy": "net_benefit",
+      "capacity_fraction": 1.0,
+      "capacity": 1409,
+      "contacts": 433,
+      "modeled_gross": 13580.666841634058,
+      "modeled_cost": 7511.0,
+      "modeled_net": 6069.666841634058,
+      "common_effect_break_even": 0.09949682970189284
+    },
+    {
+      "policy": "risk_only",
+      "capacity_fraction": 1.0,
+      "capacity": 1409,
+      "contacts": 433,
+      "modeled_gross": 13580.666841634056,
+      "modeled_cost": 7511.0,
+      "modeled_net": 6069.666841634056,
+      "common_effect_break_even": 0.09949682970189284
+    },
+    {
+      "policy": "risk_times_charges",
+      "capacity_fraction": 1.0,
+      "capacity": 1409,
+      "contacts": 433,
+      "modeled_gross": 13580.666841634054,
+      "modeled_cost": 7511.0,
+      "modeled_net": 6069.666841634054,
+      "common_effect_break_even": 0.09949682970189284
+    }
+  ],
+  "top_10_percent": {
+    "policy": "net_benefit",
+    "capacity_fraction": 0.1,
+    "capacity": 141,
+    "contacts": 141,
+    "modeled_gross": 6128.404255277807,
+    "modeled_cost": 2517.0,
+    "modeled_net": 3611.4042552778074,
+    "common_effect_break_even": 0.07531286811994772
+  },
+  "top_10_percent_scenario_interval": {
+    "p05": 238.64494124973334,
+    "median": 3585.9610833309953,
+    "p95": 6947.95592652123,
+    "probability_loss": 0.033
+  },
+  "limitations": [
+    "Treatment effects and offer costs are assumed, never fitted from Telco.",
+    "Churn risk scores are not independently calibrated financial probabilities.",
+    "No-contact incremental contribution is zero, not company revenue.",
+    "Scenario quantiles are not confidence intervals for actual treatment effects."
+  ]
+}
