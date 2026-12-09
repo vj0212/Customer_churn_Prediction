@@ -104,12 +104,13 @@ def randomized_ate_with_ci(holdout):
     }
 
 
-def synthetic_policy_value(holdout, predicted, margin=.60, months=6,
+def synthetic_policy_value(holdout, predicted, predicted_untreated, margin=.60, months=6,
                            contact_cost=5., offer_cost=15., capacity=.20):
     """Oracle *synthetic* expected incremental contribution, not real profit."""
-    if not 0 < capacity <= 1 or len(predicted) != len(holdout):
+    if (not 0 < capacity <= 1 or len(predicted) != len(holdout)
+            or len(predicted_untreated) != len(holdout)):
         raise ValueError("Bad policy budget or prediction length")
-    if not np.isfinite(predicted).all():
+    if not np.isfinite(predicted).all() or not np.isfinite(predicted_untreated).all():
         raise ValueError("Nonfinite uplift predictions")
     n = len(holdout)
     limit = int(np.ceil(capacity * n))
@@ -118,7 +119,7 @@ def synthetic_policy_value(holdout, predicted, margin=.60, months=6,
     cost = contact_cost + offer_cost
     policies = {
         "learned_t_learner": np.asarray(predicted) * base - cost,
-        "churn_risk_only": holdout.oracle_untreated_probability.to_numpy(float) * base - cost,
+        "churn_risk_only": np.asarray(predicted_untreated, dtype=float) * base - cost,
         "oracle_upper_bound": effect * base - cost,
     }
     records = [{"policy": "no_contact", "contacts": 0,
@@ -147,7 +148,8 @@ def run_demo(output="generated/uplift", n=6500, seed=SEED):
     rmse = float(np.sqrt(np.mean((estimated - true)**2)))
     corr = float(np.corrcoef(estimated, true)[0, 1])
     trial_ate = randomized_ate_with_ci(test)
-    synthetic_values = synthetic_policy_value(test, estimated)
+    predicted_untreated = models[0].predict_proba(test[list(FEATURES)])[:, 1]
+    synthetic_values = synthetic_policy_value(test, estimated, predicted_untreated)
     report = {
         "experimental_data": "SYNTHETIC randomized trial, not real IBM Telco interventions",
         "synthetic_generator_seed": int(seed),
@@ -236,7 +238,8 @@ would be directly observed in a genuine real-world A/B test.
 
 ![Synthetic policy-value comparison](synthetic_policy_value.svg)
 
-Top 20% capacity evaluates learned uplift, risk-only, and an oracle bound
+Top 20% capacity evaluates learned uplift, **learned untreated churn-risk**,
+and an oracle bound
 against no contact. Values are based on **known simulated potential
 outcomes and fictional contact economics**, not measured company profit.
 The oracle is never used to train the T-learner.
