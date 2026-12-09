@@ -20,3 +20,5 @@ mlruns_local/
 tracking_summary.json
 api_validation.json
 .venv-tracking/
+generated/
+value_results.json
