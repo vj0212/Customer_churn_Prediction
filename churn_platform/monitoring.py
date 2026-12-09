@@ -191,15 +191,7 @@ def create_monitoring_report(source=SOURCE, predictions="retention_targeting.csv
     metrics = result["input_distribution_checks"]
     names = list(metrics)
     vals = [metrics[n]["value"] for n in names]
-    fig, ax = plt.subplots(figsize=(8, 4.8))
-    # PSI and TVD have different scales/interpretations: show separately.
-    for i, metric in enumerate(("PSI", "total_variation")):
-        x = [n for n in names if metrics[n]["metric"] == metric]
-        y = [metrics[n]["value"] for n in x]
-        if not len(x):
-            continue
-        # Use a separate subplot to avoid falsely comparing heterogeneous metrics.
-    plt.close(fig)
+    # PSI and TVD use separate, independently scaled charts.
     fig, axes = plt.subplots(1, 2, figsize=(12, 4.5))
     for ax, metric, threshold, label in [
         (axes[0], "PSI", PSI_REVIEW, "PSI (numeric)"),

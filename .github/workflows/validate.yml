@@ -23,7 +23,9 @@ jobs:
       - run: churn-build-mart --help
       - run: churn-value --help
       - run: churn-report --help
-      - run: churn-explain --help\n      - run: churn-monitor --help\n      - run: churn-release --help
+      - run: churn-explain --help
+      - run: churn-monitor --help
+      - run: churn-release --help
       - run: churn-build-mart
       - run: python tests/assert_mart.py
       - run: python -m compileall -q churn_platform Customer_Churn_Prediction.py
@@ -34,7 +36,12 @@ jobs:
       - run: python -m churn_platform.training
       - run: cmp /tmp/legacy_results.json evaluation_results.json
       - run: python tests/assert_regression.py
-      - run: python tests/assert_decision.py\n      - name: Publish monitoring diagnostics and attest local model release\n        run: |\n          churn-monitor\n          churn-release\n          python tests/assert_governance.py
+      - run: python tests/assert_decision.py
+      - name: Publish monitoring diagnostics and attest local model release
+        run: |
+          churn-monitor
+          churn-release
+          python tests/assert_governance.py
       - run: churn-value
       - run: churn-report
       - run: python tests/assert_reporting.py
@@ -98,6 +105,8 @@ jobs:
             api_validation.json
             value_results.json
             generated/figures/
-            generated/explanations/\n            generated/monitoring/\n            release_manifest.json
+            generated/explanations/
+            generated/monitoring/
+            release_manifest.json
             tracking_summary.json
             mlruns_local/

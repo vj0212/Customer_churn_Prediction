@@ -62,10 +62,16 @@ class Batch(BaseModel):
             raise ValueError("Capacity exceeds batch size")
         return self
 
-def create_app(model_path="best_churn_model.pkl", decision_path="decision_results.json",\n               evaluation_path="evaluation_results.json", manifest_path="release_manifest.json"):
+def create_app(model_path="best_churn_model.pkl", decision_path="decision_results.json",
+               evaluation_path="evaluation_results.json", manifest_path="release_manifest.json"):
     @asynccontextmanager
     async def lifespan(app):
-        # Fail closed BEFORE deserializing trusted-local joblib model bytes.\n        app.state.release = verify_release(\n            model_path=model_path, decision_path=decision_path,\n            evaluation_path=evaluation_path, manifest_path=manifest_path\n        )\n        app.state.model = joblib.load(model_path)
+        # Fail closed BEFORE deserializing trusted-local joblib model bytes.
+        app.state.release = verify_release(
+            model_path=model_path, decision_path=decision_path,
+            evaluation_path=evaluation_path, manifest_path=manifest_path
+        )
+        app.state.model = joblib.load(model_path)
         report = json.loads(Path(decision_path).read_text())
         if report["methodology"]["holdout_used_for_selection"] is not False:
             raise ValueError("Invalid threshold provenance")
