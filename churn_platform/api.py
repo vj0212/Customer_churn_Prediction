@@ -8,7 +8,7 @@ import pandas as pd
 from fastapi import FastAPI, HTTPException
 from churn_platform.inference import predict_churn
 from churn_platform.explanations import explain_rows
-from churn_platform.release import verify_release
+from churn_platform.release import verify_release, verify_model_evidence
 from churn_platform.contracts import Customer, Batch
 
 def create_app(model_path="best_churn_model.pkl", decision_path="decision_results.json",
@@ -21,6 +21,9 @@ def create_app(model_path="best_churn_model.pkl", decision_path="decision_result
             evaluation_path=evaluation_path, manifest_path=manifest_path
         )
         app.state.model = joblib.load(model_path)
+        app.state.score_verification_error = verify_model_evidence(
+            app.state.model, json.loads(Path(evaluation_path).read_text())
+        )
         report = json.loads(Path(decision_path).read_text())
         if report["methodology"]["holdout_used_for_selection"] is not False:
             raise ValueError("Invalid threshold provenance")

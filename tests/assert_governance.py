@@ -38,6 +38,14 @@ for filename in ("input_distributions.svg", "subgroup_recall.svg"):
     assert filename in Path("generated/monitoring/interpretation.md").read_text()
 
 manifest = verify_release()
+assert manifest["version"] == 2
+assert manifest["model_score_verified"] is True
+from churn_platform.release import create_manifest, verify_model_evidence
+verified_error = verify_model_evidence(
+    joblib.load("best_churn_model.pkl"),
+    json.loads(Path("evaluation_results.json").read_text()),
+)
+assert verified_error < 1e-6
 assert manifest["selected_model"] == "LogisticRegression"
 assert manifest["holdout_rows"] == 1409
 assert manifest["artifact_sha256"]["model"] == checksum("best_churn_model.pkl")
@@ -98,3 +106,20 @@ for name in ("input_distributions.svg", "subgroup_recall.svg"):
                 if node.tag.endswith("}text") and node.text]
     assert svg_labels(previous) == svg_labels(current), name
 print("Published monitoring figures, interpretation and numeric provenance verified.")
+
+# A different (but valid) logistic estimator cannot be accepted simply because
+# someone has rebuilt the self-issued release manifest around its new hash.
+import copy
+with TemporaryDirectory() as work:
+    changed = copy.deepcopy(joblib.load("best_churn_model.pkl"))
+    changed.named_steps["classifier"].intercept_[0] += 0.8
+    candidate = Path(work) / "different_model.pkl"
+    joblib.dump(changed, candidate)
+    try:
+        create_manifest(model_path=candidate, output=None)
+    except ValueError as exc:
+        assert "probability mismatch" in str(exc) or "holdout metric mismatch" in str(exc)
+    else:
+        raise AssertionError("Modified model must fail frozen score challenge")
+
+print("Independent golden model fingerprint and holdout metric parity verified.")

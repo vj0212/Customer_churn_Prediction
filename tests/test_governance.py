@@ -66,7 +66,13 @@ class MonitoringTests(unittest.TestCase):
                 "model_path": model, "evaluation_path": evaluation,
                 "decision_path": policy,
             }
-            created = create_manifest(**args, output=manifest)
+            # This unit uses intentionally fake joblib bytes to test manifest
+            # integrity; the full CI integration separately challenges real model
+            # probabilities and recomputes holdout metrics.
+            with patch("churn_platform.release.joblib.load", return_value=object()), patch(
+                "churn_platform.release.verify_model_evidence", return_value=0.0
+            ):
+                created = create_manifest(**args, output=manifest)
             self.assertEqual(verify_release(**args, manifest_path=manifest),
                              created)
             model.write_bytes(b"tampered data")

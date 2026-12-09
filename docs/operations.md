@@ -61,3 +61,19 @@ local release-integrity gate; supplying an in-memory fitted estimator remains
 a trusted internal use-case. Additional model-to-score reference verification
 will be used to establish that a release's model actually produces the
 reviewed predictions, independently of its self-issued SHA-256 manifest.
+
+
+## Independent verified model-to-report identity
+
+A local manifest is not trusted merely because its SHA-256 hashes match.
+The `churn-release` command now also loads the trusted fitted model, verifies
+its fixed input-row prediction fingerprint against the immutable
+`tests/fixtures/release_reference.json`, and **recomputes all existing
+holdout classification metrics** against the recorded evaluation. The
+frozen source SHA-256 is also checked. The API repeats the score/metric
+comparison after loading the pre-hash-verified local joblib model and before
+exposing endpoints. A different Logistic Regression estimator with merely
+regenerated artifact hashes must be rejected. This is a repeatability
+challenge, **not** a cryptographic signature or proof that arbitrary pickle
+files are safe. The immutable fixture contains only source row indices and
+model scores, not personal identifiers or actual input records.
