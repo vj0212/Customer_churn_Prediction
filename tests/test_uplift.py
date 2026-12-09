@@ -28,7 +28,8 @@ class UpliftTests(unittest.TestCase):
         np.testing.assert_array_equal(original, predict_uplift(models, altered))
         self.assertEqual(len(original), 500)
         self.assertTrue(np.isfinite(original).all())
-        policy = synthetic_policy_value(trial.iloc[1100:], original)
+        risk = models[0].predict_proba(trial.iloc[1100:][list(FEATURES)])[:, 1]
+        policy = synthetic_policy_value(trial.iloc[1100:], original, risk)
         self.assertEqual(policy[0]["true_synthetic_expected_net"], 0.)
         self.assertEqual(len(policy), 4)
 
