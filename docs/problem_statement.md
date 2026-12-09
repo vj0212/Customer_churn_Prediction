@@ -60,3 +60,14 @@ A genuine outreach optimization phase requires (1) pre-contact snapshots,
 (2) observable treatment assignments/offer histories, (3) a specified
 retention outcome horizon and (4) preferably randomized campaign
 experiments. Those are future data requirements, not invented features.
+
+## Extended retention-decision layers (separate evidence regimes)
+
+Level 1 uses transparent **non-demographic** action eligibility hypotheses; Level 2 computes
+assumption-based campaign margin/cost scenarios versus no contact, with a
+capacity constraint. Level 3 is an **independent synthetic randomized trial**
+training a T-learner and evaluating predicted individual uplift against the
+simulator's known potential-outcome probabilities. The Telco dataset contains
+no observed interventions, so its churn-risk scores must never be represented
+as proof of offer effectiveness. The complete verified numerical reports and
+SVG visualizations belong under `docs/economics/` and `docs/uplift/` after CI.

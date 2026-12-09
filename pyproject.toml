@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "customer-churn-intelligence"
-version = "0.9.0"
+version = "0.10.0"
 description = "Leakage-safe customer churn modelling and retention intelligence"
 requires-python = ">=3.11"
 dependencies = [
@@ -31,6 +31,9 @@ churn-report = "churn_platform.reporting:main"
 churn-explain = "churn_platform.explanations:main"
 churn-monitor = "churn_platform.monitoring:main"
 churn-release = "churn_platform.monitoring:release_main"
+churn-economics = "churn_platform.economics:main"
+churn-uplift-demo = "churn_platform.uplift:main"
+churn-project = "churn_platform.run_all:main"
 
 [tool.setuptools.packages.find]
 include = ["churn_platform*"]

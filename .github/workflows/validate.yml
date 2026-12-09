@@ -26,6 +26,9 @@ jobs:
       - run: churn-explain --help
       - run: churn-monitor --help
       - run: churn-release --help
+      - run: churn-economics --help
+      - run: churn-uplift-demo --help
+      - run: churn-project --dry-run
       - run: churn-build-mart
       - run: python tests/assert_mart.py
       - run: python -m compileall -q churn_platform Customer_Churn_Prediction.py
@@ -47,6 +50,11 @@ jobs:
       - run: churn-value
       - run: churn-report
       - run: python tests/assert_reporting.py
+      - name: Evaluate offer rules, economic scenarios and synthetic randomized uplift
+        run: |
+          churn-economics
+          churn-uplift-demo
+          python tests/assert_economics.py
       - run: python tests/assert_api.py
       - name: Explain fitted churn scores and verify additive lineage
         run: |
@@ -89,10 +97,10 @@ jobs:
           python - <<'PY'
           import base64
           from pathlib import Path
-          roots = [Path("generated/figures"), Path("generated/explanations"), Path("generated/monitoring")]
+          roots = [Path("generated/figures"), Path("generated/explanations"), Path("generated/monitoring"), Path("generated/economics"), Path("generated/uplift")]
           for path in sorted(p for root in roots for p in root.glob("*")):
               if path.suffix in (".svg", ".json", ".md"):
-                  print(("EXPLAIN_B64:" if path.parent.name == "explanations" else ("MONITOR_B64:" if path.parent.name == "monitoring" else "GALLERY_B64:")) + path.name + ":" + base64.b64encode(path.read_bytes()).decode(), flush=True)
+                  print(("ECON_B64:" if path.parent.name == "economics" else ("UPLIFT_B64:" if path.parent.name == "uplift" else ("EXPLAIN_B64:" if path.parent.name == "explanations" else ("MONITOR_B64:" if path.parent.name == "monitoring" else "GALLERY_B64:")))) + path.name + ":" + base64.b64encode(path.read_bytes()).decode(), flush=True)
           PY
       - uses: actions/upload-artifact@v4
         with:
@@ -109,6 +117,8 @@ jobs:
             generated/figures/
             generated/explanations/
             generated/monitoring/
+            generated/economics/
+            generated/uplift/
             release_manifest.json
             tracking_summary.json
             mlruns_local/
