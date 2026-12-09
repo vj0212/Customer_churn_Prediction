@@ -1,3 +1,8 @@
+> **Verified current project:** [Canonical end-to-end problem statement and evidence limits](docs/problem_statement.md).
+> The historical write-up below includes superseded metrics, old commands, and
+> unsupported claims (including SHAP/CLV/savings). Treat [CI-verified model results](docs/figures/interpretation.md)
+> and [current source code](churn_platform/) as authoritative until the final documentation rebuild.
+
 
 💡Customer Churn Prediction Project
 

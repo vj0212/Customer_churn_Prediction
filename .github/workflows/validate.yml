@@ -23,6 +23,7 @@ jobs:
       - run: churn-build-mart --help
       - run: churn-value --help
       - run: churn-report --help
+      - run: churn-explain --help
       - run: churn-build-mart
       - run: python tests/assert_mart.py
       - run: python -m compileall -q churn_platform Customer_Churn_Prediction.py
@@ -38,6 +39,10 @@ jobs:
       - run: churn-report
       - run: python tests/assert_reporting.py
       - run: python tests/assert_api.py
+      - name: Explain fitted churn scores and verify additive lineage
+        run: |
+          churn-explain
+          python tests/assert_explanations.py
       - run: pip freeze > installed_dependencies.txt
       - name: Verify saved model and predictions
         run: |
@@ -75,10 +80,10 @@ jobs:
           python - <<'PY'
           import base64
           from pathlib import Path
-          root = Path("generated/figures")
-          for path in sorted(root.glob("*")):
+          roots = [Path("generated/figures"), Path("generated/explanations")]
+          for path in sorted(p for root in roots for p in root.glob("*")):
               if path.suffix in (".svg", ".json", ".md"):
-                  print("GALLERY_B64:" + path.name + ":" + base64.b64encode(path.read_bytes()).decode(), flush=True)
+                  print(("EXPLAIN_B64:" if path.parent.name == "explanations" else "GALLERY_B64:") + path.name + ":" + base64.b64encode(path.read_bytes()).decode(), flush=True)
           PY
       - uses: actions/upload-artifact@v4
         with:
@@ -93,5 +98,6 @@ jobs:
             api_validation.json
             value_results.json
             generated/figures/
+            generated/explanations/
             tracking_summary.json
             mlruns_local/

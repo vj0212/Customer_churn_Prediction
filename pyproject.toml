@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "customer-churn-intelligence"
-version = "0.7.0"
+version = "0.8.0"
 description = "Leakage-safe customer churn modelling and retention intelligence"
 requires-python = ">=3.11"
 dependencies = [
@@ -28,6 +28,7 @@ churn-train = "churn_platform.training:main"
 churn-build-mart = "churn_platform.mart:main"
 churn-value = "churn_platform.value:main"
 churn-report = "churn_platform.reporting:main"
+churn-explain = "churn_platform.explanations:main"
 
 [tool.setuptools.packages.find]
 include = ["churn_platform*"]
