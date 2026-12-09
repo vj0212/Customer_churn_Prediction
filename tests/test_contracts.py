@@ -68,7 +68,10 @@ class SharedContracts(unittest.TestCase):
             ("PaymentMethod", "Cash"), ("customerID", ""),
         ]:
             broken = sample.copy()
-            # Pandas 3 disallows fractional values in integer-typed columns.\n            if col == "tenure" and isinstance(val, float):\n                broken[col] = broken[col].astype(float)\n            broken.loc[0, col] = val
+            # Pandas 3 disallows fractional values in integer-typed columns.
+            if col == "tenure" and isinstance(val, float):
+                broken[col] = broken[col].astype(float)
+            broken.loc[0, col] = val
             with self.subTest(column=col, value=val), self.assertRaises(ValueError):
                 validate_monitoring_candidate(broken)
         with self.assertRaises(ValueError):
