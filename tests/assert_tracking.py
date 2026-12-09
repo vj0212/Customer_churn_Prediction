@@ -3,6 +3,7 @@ import hashlib
 import json
 import sqlite3
 from pathlib import Path
+from urllib.parse import urlparse, unquote
 
 import mlflow
 from mlflow.tracking import MlflowClient
@@ -31,9 +32,12 @@ assert abs(run.data.metrics["holdout_average_precision"] -
            evaluation["test_metrics"]["average_precision"]) < 1e-12
 assert abs(run.data.metrics["holdout_targeted_recall"] -
            decision["holdout_development_selected_decision"]["recall"]) < 1e-12
+artifact_uri = urlparse(run.info.artifact_uri)
+assert artifact_uri.scheme == "file", run.info.artifact_uri
+artifact_root = Path(unquote(artifact_uri.path)).resolve()
+assert artifact_root.is_relative_to(Path("mlruns_local").resolve())
 for rel in summary["artifact_paths"]:
-    assert (Path("mlruns_local/artifacts") / summary["experiment_id"] /
-            summary["run_id"] / "artifacts" / rel).is_file(), rel
+    assert (artifact_root / rel).is_file(), rel
 
 # Independently verify the tracking store recorded exactly one run.
 with sqlite3.connect(backend) as conn:
