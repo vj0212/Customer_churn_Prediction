@@ -3,6 +3,7 @@
 The observed source contains 7,043 cross-sectional records, not a stream.
 Strict schemas catch malformed categories and impossible service combinations.
 """
+import math
 from typing import Literal
 import pandas as pd
 from pydantic import BaseModel, ConfigDict, Field, model_validator
