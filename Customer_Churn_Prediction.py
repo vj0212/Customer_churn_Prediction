@@ -244,4 +244,6 @@ def main():
 
 
 if __name__ == "__main__":
+    # Import by module name so custom transformers remain loadable by joblib.
+    from Customer_Churn_Prediction import main
     main()
