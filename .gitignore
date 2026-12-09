@@ -22,3 +22,4 @@ api_validation.json
 .venv-tracking/
 generated/
 value_results.json
+release_manifest.json\n

@@ -10,6 +10,7 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from churn_platform.inference import predict_churn
 from churn_platform.explanations import explain_rows
+from churn_platform.release import verify_release
 
 YesNo = Literal["Yes", "No"]
 InternetOption = Literal["Yes", "No", "No internet service"]
@@ -61,10 +62,10 @@ class Batch(BaseModel):
             raise ValueError("Capacity exceeds batch size")
         return self
 
-def create_app(model_path="best_churn_model.pkl", decision_path="decision_results.json"):
+def create_app(model_path="best_churn_model.pkl", decision_path="decision_results.json",\n               evaluation_path="evaluation_results.json", manifest_path="release_manifest.json"):
     @asynccontextmanager
     async def lifespan(app):
-        app.state.model = joblib.load(model_path)
+        # Fail closed BEFORE deserializing trusted-local joblib model bytes.\n        app.state.release = verify_release(\n            model_path=model_path, decision_path=decision_path,\n            evaluation_path=evaluation_path, manifest_path=manifest_path\n        )\n        app.state.model = joblib.load(model_path)
         report = json.loads(Path(decision_path).read_text())
         if report["methodology"]["holdout_used_for_selection"] is not False:
             raise ValueError("Invalid threshold provenance")
@@ -74,7 +75,7 @@ def create_app(model_path="best_churn_model.pkl", decision_path="decision_result
         app.state.threshold = threshold
         yield
 
-    app = FastAPI(title="Customer retention API", version="0.8.0", lifespan=lifespan)
+    app = FastAPI(title="Customer retention API", version="0.9.0", lifespan=lifespan)
     def score(customers):
         frame = pd.DataFrame([c.model_dump(exclude={"customerID"}) for c in customers])
         predictions = predict_churn(frame, app.state.model, threshold=app.state.threshold)
