@@ -1,0 +1,56 @@
+{
+  "experimental_data": "SYNTHETIC randomized trial, not real IBM Telco interventions",
+  "synthetic_generator_seed": 20261210,
+  "total_synthetic_customers": 6500,
+  "train_n": 4550,
+  "heldout_n": 1950,
+  "treatment_randomization": "Bernoulli(0.5), independent of pretreatment features",
+  "learner": "T-learner (two independent random forest classifiers)",
+  "learner_features": [
+    "tenure",
+    "monthly_charges",
+    "monthly_contract",
+    "service_issue"
+  ],
+  "actual_effect_data_used_for_fit": false,
+  "heldout_oracle_mean_true_effect": 0.10041567887260164,
+  "heldout_mean_estimated_effect": 0.08853524670070848,
+  "heldout_cate_rmse_against_known_simulator_truth": 0.0684064097430126,
+  "heldout_cate_correlation_against_known_simulator_truth": 0.6756214716702892,
+  "randomized_ate": {
+    "estimated_ate": 0.12937978167372255,
+    "normal_95_ci_low": 0.08867296044455586,
+    "normal_95_ci_high": 0.17008660290288924,
+    "randomized_control_n": 986,
+    "randomized_treated_n": 964
+  },
+  "synthetic_policy_value": [
+    {
+      "policy": "no_contact",
+      "contacts": 0,
+      "true_synthetic_expected_net": 0.0
+    },
+    {
+      "policy": "learned_t_learner",
+      "contacts": 390,
+      "true_synthetic_expected_net": 10929.047519999998
+    },
+    {
+      "policy": "churn_risk_only",
+      "contacts": 390,
+      "true_synthetic_expected_net": 10718.586479999998
+    },
+    {
+      "policy": "oracle_upper_bound",
+      "contacts": 390,
+      "true_synthetic_expected_net": 14061.349199999999
+    }
+  ],
+  "limits": [
+    "Oracle individual effects are available only because this data is simulated.",
+    "Randomized trial outcome observations are binary and do not reveal individual counterfactuals.",
+    "No randomized treatment assignments exist in the real Telco source.",
+    "No learned effects from this demonstration should be applied to real Telco customers.",
+    "Policy monetary figures are synthetic, not revenue or savings in the real world."
+  ]
+}

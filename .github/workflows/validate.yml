@@ -60,6 +60,11 @@ jobs:
         run: |
           churn-explain
           python tests/assert_explanations.py
+      - name: Rebuild entire installed project via its local entrypoint
+        run: |
+          churn-project --skip-training
+          python tests/assert_economics.py
+          python tests/assert_governance.py
       - run: pip freeze > installed_dependencies.txt
       - name: Verify saved model and predictions
         run: |
@@ -117,8 +122,12 @@ jobs:
             generated/figures/
             generated/explanations/
             generated/monitoring/
-            generated/economics/
-            generated/uplift/
+            generated/economics/*.svg
+            generated/economics/summary.json
+            generated/economics/interpretation.md
+            generated/uplift/*.svg
+            generated/uplift/summary.json
+            generated/uplift/interpretation.md
             release_manifest.json
             tracking_summary.json
             mlruns_local/

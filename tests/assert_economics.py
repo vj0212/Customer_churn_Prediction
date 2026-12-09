@@ -72,3 +72,45 @@ print(json.dumps({
     "synthetic_values": uplift["synthetic_policy_value"],
     "figures": 7, "api": "/retention/plan"
 }, indent=2))
+
+# Published real-score economics and synthetic causal figures must agree with
+# their regenerated numerical reports. Ignore insignificant SVG geometry jitter.
+import math
+import xml.etree.ElementTree as ET
+
+def numeric_match(left, right, path="root"):
+    if isinstance(left, dict):
+        assert isinstance(right, dict) and left.keys() == right.keys(), path
+        for key in left:
+            numeric_match(left[key], right[key], path + "." + key)
+    elif isinstance(left, list):
+        assert isinstance(right, list) and len(left) == len(right), path
+        for i, (a, b) in enumerate(zip(left, right)):
+            numeric_match(a, b, path + "." + str(i))
+    elif isinstance(left, (int, float)) and not isinstance(left, bool):
+        assert isinstance(right, (int, float)) and math.isclose(
+            left, right, rel_tol=1e-6, abs_tol=1e-5
+        ), f"Numerical evidence drift {path}: {left} vs {right}"
+    else:
+        assert left == right, path
+
+for group, figures in {
+    "economics": ["action_mix.svg", "break_even.svg", "profit_vs_capacity.svg",
+                  "scenario_uncertainty.svg", "segment_scenarios.svg"],
+    "uplift": ["uplift_deciles.svg", "synthetic_policy_value.svg"],
+}.items():
+    saved = Path("docs") / group
+    fresh = Path("generated") / group
+    numeric_match(json.loads((saved / "summary.json").read_text()),
+                  json.loads((fresh / "summary.json").read_text()), group)
+    assert (saved / "interpretation.md").read_text() == (
+        fresh / "interpretation.md").read_text(), f"Interpretation drift: {group}"
+    for name in figures:
+        versioned = ET.parse(saved / name)
+        regenerated = ET.parse(fresh / name)
+        def chart_labels(tree):
+            return [str(item.text) for item in tree.iter()
+                    if item.tag.endswith("}text") and item.text]
+        assert chart_labels(versioned) == chart_labels(regenerated), name
+
+print("Seven published retention-decision graphs and numeric provenance verified.")
