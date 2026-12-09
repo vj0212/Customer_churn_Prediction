@@ -21,6 +21,8 @@ assert economics["top_10_percent"]["capacity"] == math.ceil(1409*.1)
 assert economics["top_10_percent"]["contacts"] <= 141
 assert economics["top_10_percent"]["modeled_net"] >= 0
 assert economics["top_10_percent"]["modeled_gross"] >= economics["top_10_percent"]["modeled_cost"]
+assert len(economics["segment_scenarios"]) >= 6
+assert all(x["modeled_net_if_all_positive_offers"] >= 0 for x in economics["segment_scenarios"].values())
 assert set(economics["action_counts"]).issubset(
     {"onboarding", "service_review", "plan_review", "care_check", "no_contact"}
 )
@@ -32,7 +34,7 @@ assert math.isfinite(uplift["heldout_cate_rmse_against_known_simulator_truth"])
 assert uplift["randomized_ate"]["randomized_control_n"] + uplift["randomized_ate"]["randomized_treated_n"] == uplift["heldout_n"]
 
 for folder, figures in {
-    "economics": ["profit_vs_capacity.svg", "break_even.svg", "action_mix.svg"],
+    "economics": ["profit_vs_capacity.svg", "break_even.svg", "action_mix.svg", "segment_scenarios.svg", "scenario_uncertainty.svg"],
     "uplift": ["uplift_deciles.svg", "synthetic_policy_value.svg"],
 }.items():
     root = Path("generated") / folder
@@ -68,5 +70,5 @@ print(json.dumps({
     "synthetic_ate": uplift["randomized_ate"],
     "synthetic_cate_rmse": uplift["heldout_cate_rmse_against_known_simulator_truth"],
     "synthetic_values": uplift["synthetic_policy_value"],
-    "figures": 5, "api": "/retention/plan"
+    "figures": 7, "api": "/retention/plan"
 }, indent=2))
