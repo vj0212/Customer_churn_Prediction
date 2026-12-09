@@ -39,7 +39,7 @@ will change any customer's outcome.
 | 6 | Can an application score and prioritize limited batches? | FastAPI validated scoring, exact prediction parity |
 | 7 | Does capacity change coverage of churn and associated charges? | Cross-sectional capacity comparisons, eight real-data SVGs |
 | 8 | Can an analyst inspect exactly why the fitted model assigned this risk? | Additive log-odds explanations, anonymized local chart, exact score reconstruction |
-| 9 | Can operations detect issues and reject mismatched scoring artifacts? | Input distribution monitoring, subgroup holdout diagnostics and local SHA-256 model gate |
+| 9 | Can operations detect issues and reject mismatched scoring artifacts? | Shared strict source contracts, subgroup input monitoring, SHA-256 model integrity plus independent golden-score and holdout metric verification |
 | 10 | Can another engineer reproduce and understand the whole solution? | Final integrated README and reproducibility audit |
 
 ## What the dataset cannot validate

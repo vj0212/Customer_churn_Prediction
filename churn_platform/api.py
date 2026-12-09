@@ -3,64 +3,13 @@ import json
 import math
 from pathlib import Path
 from contextlib import asynccontextmanager
-from typing import Literal
 import joblib
 import pandas as pd
 from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel, ConfigDict, Field, model_validator
 from churn_platform.inference import predict_churn
 from churn_platform.explanations import explain_rows
-from churn_platform.release import verify_release
-
-YesNo = Literal["Yes", "No"]
-InternetOption = Literal["Yes", "No", "No internet service"]
-
-class Customer(BaseModel):
-    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
-    customerID: str = Field(min_length=1, max_length=100)
-    gender: Literal["Female", "Male"]
-    SeniorCitizen: Literal[0, 1]
-    Partner: YesNo
-    Dependents: YesNo
-    tenure: int = Field(ge=0, le=72)
-    PhoneService: YesNo
-    MultipleLines: Literal["Yes", "No", "No phone service"]
-    InternetService: Literal["DSL", "Fiber optic", "No"]
-    OnlineSecurity: InternetOption
-    OnlineBackup: InternetOption
-    DeviceProtection: InternetOption
-    TechSupport: InternetOption
-    StreamingTV: InternetOption
-    StreamingMovies: InternetOption
-    Contract: Literal["Month-to-month", "One year", "Two year"]
-    PaperlessBilling: YesNo
-    PaymentMethod: Literal["Electronic check", "Mailed check", "Bank transfer (automatic)", "Credit card (automatic)"]
-    MonthlyCharges: float = Field(ge=0)
-    TotalCharges: float | None = Field(ge=0)
-
-    @model_validator(mode="after")
-    def validate_services(self):
-        if self.TotalCharges is None and self.tenure != 0:
-            raise ValueError("Missing TotalCharges allowed only at zero tenure")
-        if (self.PhoneService == "No") != (self.MultipleLines == "No phone service"):
-            raise ValueError("Inconsistent phone services")
-        for name in ("OnlineSecurity", "OnlineBackup", "DeviceProtection", "TechSupport", "StreamingTV", "StreamingMovies"):
-            if (self.InternetService == "No") != (getattr(self, name) == "No internet service"):
-                raise ValueError("Inconsistent internet services")
-        return self
-
-class Batch(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-    customers: list[Customer] = Field(min_length=1, max_length=1000)
-    capacity: int = Field(ge=0, le=1000)
-
-    @model_validator(mode="after")
-    def validate_batch(self):
-        if len({c.customerID for c in self.customers}) != len(self.customers):
-            raise ValueError("Duplicate customer IDs")
-        if self.capacity > len(self.customers):
-            raise ValueError("Capacity exceeds batch size")
-        return self
+from churn_platform.release import verify_release, verify_model_evidence
+from churn_platform.contracts import Customer, Batch
 
 def create_app(model_path="best_churn_model.pkl", decision_path="decision_results.json",
                evaluation_path="evaluation_results.json", manifest_path="release_manifest.json"):
@@ -72,6 +21,9 @@ def create_app(model_path="best_churn_model.pkl", decision_path="decision_result
             evaluation_path=evaluation_path, manifest_path=manifest_path
         )
         app.state.model = joblib.load(model_path)
+        app.state.score_verification_error = verify_model_evidence(
+            app.state.model, json.loads(Path(evaluation_path).read_text())
+        )
         report = json.loads(Path(decision_path).read_text())
         if report["methodology"]["holdout_used_for_selection"] is not False:
             raise ValueError("Invalid threshold provenance")

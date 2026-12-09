@@ -1,15 +1,24 @@
-"""Fail-closed, locally attested scoring artifacts; NOT a remote model registry.
+"""Trusted-local model release integrity AND independent score verification.
 
-Only create manifests from the audited local pipeline outputs. At API startup,
-verify the exact model, model evaluation and decision-policy bytes. File hashes
-are integrity checks, NOT signatures or evidence of trusted provenance.
+SHA-256 hashes bind artifacts to a manifest but do not authenticate their author.
+The independent committed golden prediction challenge and a frozen holdout
+metric comparison ensure the fitted estimator actually matches its reports.
+Joblib deserialization always requires a trusted local source. This is NOT a
+signed release, production model registry or security boundary for pickle.
 """
 import hashlib
 import json
 import math
 from pathlib import Path
 
-BASELINE = Path(__file__).resolve().parents[1] / "tests/fixtures/batch01_reference.json"
+import joblib
+import numpy as np
+from sklearn.model_selection import train_test_split
+
+ROOT = Path(__file__).resolve().parents[1]
+SOURCE = ROOT / "WA_Fn-UseC_-Telco-Customer-Churn.csv"
+BASELINE = ROOT / "tests/fixtures/batch01_reference.json"
+CHALLENGE = ROOT / "tests/fixtures/release_reference.json"
 MUST_MATCH = ("selected_model", "train_rows", "test_rows", "selected_parameters")
 METRIC_KEYS = ("accuracy", "average_precision", "precision", "recall")
 
@@ -43,6 +52,55 @@ def _validate_reports(evaluation, decision, reference):
     return threshold
 
 
+def verify_model_evidence(model, evaluation, *, source=SOURCE, golden=CHALLENGE):
+    """Audit the actual fitted model against a reviewed reference and holdout.
+
+    Only for previously validated, *trusted-local* estimators. Holdout outcomes
+    are read to RECHECK a frozen regression contract; neither model selection,
+    threshold choice nor campaign policy is changed using these outcomes.
+    """
+    # Imports here avoid pulling modelling dependencies into hash-only checks.
+    from churn_platform.data import load_data
+    from churn_platform.evaluation import evaluate_model
+    expected = json.loads(Path(golden).read_text())
+    if expected.get("version") != 1 or checksum(source) != expected["source_sha256"]:
+        raise ValueError("Golden model source digest mismatch")
+    indices = expected["row_indices"]
+    probabilities = np.asarray(expected["probabilities"], dtype=float)
+    if (not isinstance(indices, list) or len(indices) < 5
+            or len(set(indices)) != len(indices) or len(indices) != len(probabilities)):
+        raise ValueError("Malformed golden model challenge")
+    steps = getattr(model, "named_steps", {})
+    if not {"features", "preprocessing", "classifier"}.issubset(steps):
+        raise ValueError("Release requires the validated modelling pipeline")
+    classifier = steps["classifier"]
+    if (type(classifier).__name__ != evaluation["selected_model"]
+            or classifier.get_params()["C"] != evaluation["selected_parameters"]["classifier__C"]
+            or classifier.get_params()["class_weight"] != evaluation["selected_parameters"]["classifier__class_weight"]):
+        raise ValueError("Model classifier/hyperparameter mismatch")
+    df = load_data(source)
+    if min(indices) < 0 or max(indices) >= len(df):
+        raise ValueError("Golden challenge row outside source")
+    features = df.drop(columns=["Churn", "customerID"])
+    actual = np.asarray(model.predict_proba(features.iloc[indices])[:, 1], dtype=float)
+    if not np.isfinite(actual).all() or not np.allclose(
+        actual, probabilities, rtol=1e-6, atol=1e-7
+    ):
+        raise ValueError("Model-to-report identity failure: golden probability mismatch")
+    _, holdout_X, _, holdout_y = train_test_split(
+        features, df["Churn"], stratify=df["Churn"],
+        test_size=.2, random_state=42
+    )
+    measured = evaluate_model(model, holdout_X, holdout_y)
+    recorded = evaluation["test_metrics"]
+    for name in ("accuracy", "average_precision", "precision", "recall", "pr_auc_trapezoidal"):
+        if not math.isclose(measured[name], recorded[name], rel_tol=1e-6, abs_tol=1e-8):
+            raise ValueError(f"Model-to-report holdout metric mismatch: {name}")
+    if measured["confusion_matrix"] != recorded["confusion_matrix"]:
+        raise ValueError("Model-to-report holdout confusion matrix mismatch")
+    return float(np.max(np.abs(actual - probabilities)))
+
+
 def create_manifest(
     *, model_path="best_churn_model.pkl",
     decision_path="decision_results.json",
@@ -50,29 +108,36 @@ def create_manifest(
     output="release_manifest.json",
     reference=BASELINE,
 ):
-    """Issue a hash-bound release manifest only after model regression checks."""
+    """Issue a manifest only after checking actual model scores and frozen metrics."""
     files = {"model": Path(model_path), "decision": Path(decision_path),
              "evaluation": Path(evaluation_path)}
     evaluation = json.loads(files["evaluation"].read_text())
     decision = json.loads(files["decision"].read_text())
     baseline = json.loads(Path(reference).read_text())
     threshold = _validate_reports(evaluation, decision, baseline)
+    # Local models are trusted artifacts. SHA verification alone cannot make
+    # untrusted joblib files safe to deserialize.
+    observed_error = verify_model_evidence(joblib.load(files["model"]), evaluation)
     hashes = {key: checksum(value) for key, value in files.items()}
-    model = {
-        "version": 1,
+    manifest = {
+        "version": 2,
         "artifact_sha256": hashes,
+        "golden_reference_sha256": checksum(CHALLENGE),
+        "source_sha256": checksum(SOURCE),
+        "reference_probability_max_absolute_error": observed_error,
+        "model_score_verified": True,
         "selected_model": evaluation["selected_model"],
         "threshold": threshold,
         "train_rows": evaluation["train_rows"],
         "holdout_rows": evaluation["test_rows"],
         "holdout_average_precision": evaluation["test_metrics"]["average_precision"],
-        "scope": ("Local integrity and regression gate for the static snapshot "
-                  "pipeline, NOT model registry, production approval or "
-                  "independent generalization certification."),
+        "scope": ("Trusted-local estimator fingerprint and holdout parity; "
+                  "self-issued hash manifest, not signed authentication, "
+                  "a production registry or generalization certification."),
     }
     if output is not None:
-        Path(output).write_text(json.dumps(model, indent=2) + "\n")
-    return model
+        Path(output).write_text(json.dumps(manifest, indent=2) + "\n")
+    return manifest
 
 
 def verify_release(
@@ -82,15 +147,19 @@ def verify_release(
     manifest_path="release_manifest.json",
     reference=BASELINE,
 ):
-    """Reject missing, swapped or tampered scoring artifacts before loading joblib."""
+    """Verify bytes before deserialization; model evidence must then be checked."""
     report = json.loads(Path(manifest_path).read_text())
     files = {"model": Path(model_path), "decision": Path(decision_path),
              "evaluation": Path(evaluation_path)}
-    if report.get("version") != 1 or set(report.get("artifact_sha256", {})) != set(files):
+    if report.get("version") != 2 or set(report.get("artifact_sha256", {})) != set(files):
         raise ValueError("Invalid release manifest contract")
     if not all(checksum(path) == report["artifact_sha256"][key]
                for key, path in files.items()):
         raise ValueError("Artifact SHA-256 mismatch: scoring refused")
+    if (checksum(CHALLENGE) != report.get("golden_reference_sha256")
+            or checksum(SOURCE) != report.get("source_sha256")
+            or report.get("model_score_verified") is not True):
+        raise ValueError("Release reference/source integrity mismatch")
     evaluation = json.loads(files["evaluation"].read_text())
     decision = json.loads(files["decision"].read_text())
     baseline = json.loads(Path(reference).read_text())
