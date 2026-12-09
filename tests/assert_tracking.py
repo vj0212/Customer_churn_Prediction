@@ -38,6 +38,10 @@ artifact_root = Path(unquote(artifact_uri.path)).resolve()
 assert artifact_root.is_relative_to(Path("mlruns_local").resolve())
 for rel in summary["artifact_paths"]:
     assert (artifact_root / rel).is_file(), rel
+assert hashlib.sha256((artifact_root / "model/best_churn_model.pkl").read_bytes()).hexdigest() == model_sha
+for report_name in ("evaluation_results.json", "decision_results.json"):
+    assert (artifact_root / "reports" / report_name).read_bytes() == Path(report_name).read_bytes()
+assert (artifact_root / "environment/pyproject.toml").read_bytes() == Path("pyproject.toml").read_bytes()
 
 # Independently verify the tracking store recorded exactly one run.
 with sqlite3.connect(backend) as conn:
