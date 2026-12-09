@@ -16,3 +16,5 @@ decision_results.json
 retention_targeting.csv
 customer_feature_mart.csv
 mart_quality_report.json
+mlruns_local/
+tracking_summary.json

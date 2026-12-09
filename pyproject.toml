@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "customer-churn-intelligence"
-version = "0.4.0"
+version = "0.5.0"
 description = "Leakage-safe customer churn modelling and retention intelligence"
 requires-python = ">=3.11"
 dependencies = [
@@ -17,11 +17,13 @@ dependencies = [
   "joblib==1.6.0",
   "scikit-learn==1.9.1",
   "xgboost==3.2.0",
+  "mlflow==3.6.0",
 ]
 
 [project.scripts]
 churn-train = "churn_platform.training:main"
 churn-build-mart = "churn_platform.mart:main"
+churn-track = "churn_platform.tracking:main"
 
 [tool.setuptools.packages.find]
 include = ["churn_platform*"]
