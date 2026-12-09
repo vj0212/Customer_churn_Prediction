@@ -1,0 +1,50 @@
+# Batch 9: monitoring and model artifact integrity
+
+A local `churn-monitor` command makes **cross-sectional** input distribution
+checks and subgroup holdout diagnostics; `churn-release` checks the fixed
+regression benchmark and creates an integrity manifest. The model has not
+been retrained, and its performance baseline has not changed.
+
+## Startup policy
+
+```bash
+churn-train
+churn-monitor
+churn-release
+uvicorn churn_platform.api:app --host 127.0.0.1 --port 8000
+```
+
+Before *any* `joblib.load`, API startup calls `verify_release` to check
+the exact model, decision JSON and evaluation JSON by SHA-256 and check
+existing regression metrics and selected development threshold. Missing or
+mismatched artifacts **fail closed** (no scoring API startup). The generated
+`release_manifest.json` is local and ignored by Git.
+
+This does not authenticate a publisher: an adversary who can replace both
+the files and the manifest could bypass this mechanism. Joblib must only
+ever be deserialized from a trusted local source. There is no TLS,
+authentication, persistent request logging, model registry, remotely signed
+attestation, automated retraining or claim of production readiness.
+
+## Monitoring interpretation
+
+The default reference is the modelling development subset (5,634 records),
+compared with the stratified holdout (1,409 records) of the **same snapshot**.
+It cannot establish changes over time. The numeric PSI and categorical TVD
+are review heuristics, not statistically validated drift alarms.
+
+For new data, use `churn-monitor --candidate path/to/unlabeled.csv`; this
+requires the monitoring fields and customer IDs but does NOT accept
+a `Churn` label, and does not produce subgroup classification performance.
+The candidate is compared against the original development distribution.
+The tool does not retain raw candidate rows or emit customer-level identifiers.
+
+Protected/sensitive subgroup summaries are *aggregated* and evaluated only
+on holdout with support limits (minimum 50 observations and 20 observed
+churners). Observed disparities are a prompt for a governance investigation,
+not proof of unfair treatment or suitability for demographic targeting.
+
+The reproducible numerical report and its two SVG images are published under
+`docs/monitoring/`, with machine-readable metrics under
+`docs/monitoring/summary.json`. The last batch will reconcile all release,
+monitoring and visual commands in the final README.

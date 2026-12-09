@@ -331,3 +331,63 @@ same customer-level explanation from `POST /explain`. A fitted-model
 explanation must **not** be presented as an intervention benefit:
 without treatment/outcome data, uplift or actual retained revenue
 cannot be determined.
+
+---
+
+## Operational quality monitoring (Batch 9)
+
+The [coherent project problem statement](docs/problem_statement.md) is to
+build an **auditable, explainable churn-risk triage system** for a
+capacity-constrained retention team, not to claim prevented churn.
+
+### Numeric and categorical distribution checks
+
+![PSI and total variation diagnostics](docs/monitoring/input_distributions.svg)
+
+Comparing the original **5,634 development** and **1,409 holdout** records
+within the **same cross-sectional snapshot**:
+
+- Tenure population stability index (PSI): **0.0066**.
+- MonthlyCharges PSI: **0.0124**.
+- Contract total variation distance (TVD): **0.0047**.
+- Neither numeric PSI exceeded the 0.20 review heuristic nor categorical
+  TVD the 0.10 review heuristic.
+
+These measure split consistency, **NOT actual production drift over time**.
+See the [full monitoring report](docs/monitoring/interpretation.md) for
+other monitored features, definitions and thresholds.
+
+### Fairness-aware, subgroup-level model diagnostics
+
+![Fixed-threshold recall by observed subgroup](docs/monitoring/subgroup_recall.svg)
+
+At the **development-selected fixed threshold**, recall is **95.44%**
+for month-to-month contracts (314 of 329 observed churners) and **55.56%**
+for one-year contracts (20 of 36). The two-year contract subgroup has
+only **9 observed churners** and therefore has its recall/AP suppressed
+under the minimum-support governance rule (20 churners, 50 members).
+Gender and senior-citizen subgroup diagnostics are in the
+[full, sample-size-aware report](docs/monitoring/interpretation.md).
+
+Differences in observed subgroup metrics are **not causal evidence**,
+fairness certifications or permission to discriminate in customer outreach.
+
+### Fail-closed local model release integrity
+
+`churn-release` verifies the existing frozen model benchmark and writes
+a **local SHA-256-bound manifest** for the joblib model, evaluation report
+and decision policy. The FastAPI application verifies all three
+artifacts and the regression guard *before* deserializing the model.
+Missing or mismatched files prevent startup.
+
+This integrity check is **not a signed release attestation**, remote model
+registry, authentication gateway or production deployment.
+
+```bash
+churn-train
+churn-monitor
+churn-release
+uvicorn churn_platform.api:app --host 127.0.0.1 --port 8000
+```
+
+[View the generated SVGs and exact numeric evidence](docs/monitoring/interpretation.md).

@@ -24,6 +24,8 @@ jobs:
       - run: churn-value --help
       - run: churn-report --help
       - run: churn-explain --help
+      - run: churn-monitor --help
+      - run: churn-release --help
       - run: churn-build-mart
       - run: python tests/assert_mart.py
       - run: python -m compileall -q churn_platform Customer_Churn_Prediction.py
@@ -35,6 +37,11 @@ jobs:
       - run: cmp /tmp/legacy_results.json evaluation_results.json
       - run: python tests/assert_regression.py
       - run: python tests/assert_decision.py
+      - name: Publish monitoring diagnostics and attest local model release
+        run: |
+          churn-monitor
+          churn-release
+          python tests/assert_governance.py
       - run: churn-value
       - run: churn-report
       - run: python tests/assert_reporting.py
@@ -80,10 +87,10 @@ jobs:
           python - <<'PY'
           import base64
           from pathlib import Path
-          roots = [Path("generated/figures"), Path("generated/explanations")]
+          roots = [Path("generated/figures"), Path("generated/explanations"), Path("generated/monitoring")]
           for path in sorted(p for root in roots for p in root.glob("*")):
               if path.suffix in (".svg", ".json", ".md"):
-                  print(("EXPLAIN_B64:" if path.parent.name == "explanations" else "GALLERY_B64:") + path.name + ":" + base64.b64encode(path.read_bytes()).decode(), flush=True)
+                  print(("EXPLAIN_B64:" if path.parent.name == "explanations" else ("MONITOR_B64:" if path.parent.name == "monitoring" else "GALLERY_B64:")) + path.name + ":" + base64.b64encode(path.read_bytes()).decode(), flush=True)
           PY
       - uses: actions/upload-artifact@v4
         with:
@@ -99,5 +106,7 @@ jobs:
             value_results.json
             generated/figures/
             generated/explanations/
+            generated/monitoring/
+            release_manifest.json
             tracking_summary.json
             mlruns_local/
