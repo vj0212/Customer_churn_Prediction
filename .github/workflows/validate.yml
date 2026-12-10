@@ -19,6 +19,8 @@ jobs:
           python-version: '3.11'
       - run: pip install -r requirements.txt
       - run: pip check
+      - name: Verify README diagrams, evidence, links and Before-vs-Now history
+        run: python tests/assert_readme.py
       - run: churn-train --help
       - run: churn-build-mart --help
       - run: churn-value --help
