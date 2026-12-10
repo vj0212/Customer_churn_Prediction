@@ -656,33 +656,8 @@ Customer_churn_Prediction/
 
 ---
 
-## 14. CV and interview-ready engineering highlights
 
-These statements are deliberately scoped to **what the checked-in implementation and passing CI actually demonstrate**.
-
-| Engineering capability | Defensible, metrics-backed accomplishment |
-|---|---|
-| **End-to-end ML pipeline** | Built a Python/scikit-learn churn pipeline on **7,043** customer snapshots with fold-local preprocessing and five-fold hyperparameter search across **3 model families**; selected Logistic Regression with **0.6652 holdout AP** |
-| **SQL data engineering** | Implemented a validated **four-table SQLite customer snapshot mart**, SQL customer-level feature transformations, transactional loading, strict data contracts and row-level/source-to-mart reconciliations |
-| **Decision intelligence** | Added a development-only F2 operating threshold (**89.3% holdout recall** at the chosen cutoff) and top-10% prioritization detecting **110/141** observed churners (**2.94× lift**) |
-| **Explainable inference** | Served validated churn scores and **exact additive log-odds decompositions** through FastAPI; reconciled **1,409/1,409** saved holdout scoring cases |
-| **Scenario optimization** | Created a transparent offer/no-contact planner and capacity-based hypothetical economics; **141 selected** at 10% contact capacity under a **$3,611 modeled net** *assumption-based scenario*—not realized ROI |
-| **Causal ML demonstration** | Trained a randomized-trial **synthetic T-learner** (4,550 training / 1,950 evaluation) with known simulation potential outcomes, holdout CATE RMSE **0.0684**, and policy comparisons *strictly in simulation* |
-| **MLOps and governance** | Added MLflow local artifact lineage, model/source SHA-256, golden prediction and holdout rechecks, input quality monitoring, support-aware subgroup audits, and **46-step passing PR CI** |
-| **Reproducibility** | Delivered `churn-project` as one-command offline orchestration, 40 main/tracking unit tests, end-to-end API/regression/chart checks, and **19 versioned generated SVGs** |
-
-### Sample résumé description
-
-> **Customer Retention Intelligence Platform — Python, SQL, scikit-learn, FastAPI, MLflow, GitHub Actions**  
-> Developed a reproducible telecom churn risk-scoring and retention decision-support system for **7,043 customers**. Built a validated four-table SQL snapshot mart, leakage-aware model pipeline (holdout AP **0.6652**), top-10% customer ranking (**78.0% Precision@K, 2.94× lift**), explainable FastAPI scoring, release-integrity controls, and automated CI. Extended the platform with transparent action/no-contact rules, explicitly hypothetical campaign-economic sensitivity analysis and an isolated **synthetic** T-learner demonstration; published **19 reproducible SVG reports** and verified results through **46 successful CI steps**.
-
-**Why this framing?** It emphasizes *business decisions enabled, architecture implemented, correct empirical denominators and engineering guarantees*. It deliberately does not imply production usage, actual prevented cancellations, causal effects on real Telco accounts or money saved.
-
-> **Before vs Now:** **Before:** the CV story was simply “built a churn prediction model.” **Now:** it can accurately describe an **integrated data engineering, applied ML, decision support, explainability, MLOps, and simulated causal inference portfolio** with traceable quantitative evidence.
-
----
-
-## 15. Evidence boundaries and next real-world milestone
+## 14. Evidence boundaries and next real-world milestone
 
 | Current evidence | What it **cannot** establish |
 |---|---|
