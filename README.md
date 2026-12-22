@@ -2,7 +2,7 @@
 
 A retention team can review only **141 of 1,409 customers**. Ranking by estimated risk puts **110 of the 374 historical churners** in those 141 places. That gives 78.01% precision and **2.94×** the holdout churn rate. It still leaves 264 historical churners outside the list.
 
-[Technical guide](TECHNICAL_GUIDE.md) · [Results](docs/figures/metrics.json) · [SQL model](docs/mart_architecture.md) · [API](docs/api.md) · [Testing](.github/workflows/validate.yml)
+[Technical guide](TECHNICAL_GUIDE.md) · [Results](docs/figures/metrics.json) · [SQL model](docs/mart_architecture.md) · [API](docs/api.md) · [Rebuild on main](.github/workflows/overview.yml) · [Full test suite](.github/workflows/validate.yml)
 
 ## How much does a bigger contact list buy?
 
