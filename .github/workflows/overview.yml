@@ -31,13 +31,13 @@ jobs:
         run: |
           python -m pip install -r requirements.txt
           python -m pip check
-          churn-build-mart
+          churn-project
           python tests/assert_mart.py
-          churn-train
       - name: Reconcile held-out results with the API and contact lists
         run: |
           python tests/assert_regression.py
           python tests/assert_decision.py
+          python tests/assert_governance.py
           python tests/assert_api.py
           python - <<'PY'
           import json
