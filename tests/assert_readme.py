@@ -5,7 +5,22 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-readme = (ROOT / "README.md").read_text(encoding="utf-8")
+import sys
+sys.path.insert(0, str(ROOT))
+from inspect_capacity import table
+
+# Preserve all existing guide, figure and metric checks below.
+readme = (ROOT / "TECHNICAL_GUIDE.md").read_text(encoding="utf-8")
+overview = (ROOT / "README.md").read_text(encoding="utf-8")
+assert overview.startswith("# Customer Churn Intelligence |")
+assert "TECHNICAL_GUIDE.md" in overview and "inspect_capacity.py" in overview
+assert overview.count(chr(96) * 3) % 2 == 0
+for entry, _, _ in table():
+    assert entry in overview, entry
+for target in re.findall(r"\]\(([^)]+)\)", overview):
+    if not target.startswith(("https://", "http://", "#")):
+        assert (ROOT / target.split("#", 1)[0]).is_file(), target
+
 
 assert readme.startswith("# Customer Churn Intelligence |")
 assert readme.count(chr(96) * 3) % 2 == 0, "Unmatched Markdown code fences"
@@ -81,8 +96,10 @@ assert f'{uplift["heldout_cate_correlation_against_known_simulator_truth"]:.3f}'
 assert "SAME dataset" in monitoring["scope"]
 assert f'{monitoring["input_distribution_checks"]["tenure"]["value"]:.4f}' in readme
 
+assert f'{fixture["test_metrics"]["average_precision"]:.4f}' in overview
+assert f'{ranking["retention"]["top_k"]["10"]["lift_at_k"]:.2f}×' in overview
 print(json.dumps({
-    "readme_characters": len(readme),
+    "overview_characters": len(overview), "guide_characters": len(readme),
     "headings": len(headings),
     "leaf_sections_with_before_vs_now": leaf_count,
     "embedded_images": len(images),
